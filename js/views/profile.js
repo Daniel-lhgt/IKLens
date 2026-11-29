@@ -1,5 +1,5 @@
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-import { ref, get, push, set, update } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-database.js";
+import { ref, get, push, set, update, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-database.js";
 import { auth, database } from "../firebase-config.js";
 
 let currentUser = null;
@@ -65,7 +65,7 @@ async function loadProfile(user) {
 async function loadSubmissions(user) {
   const list = document.getElementById("submissions-list");
   try {
-    const snap = await get(ref(database, "submissions"));
+    const snap = await get(query(ref(database, "submissions"), orderByChild("uid"), equalTo(user.uid)));
     if (!snap.exists()) return;
     const subs = Object.values(snap.val()).filter(s => s.uid === user.uid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     if (subs.length === 0) return;
