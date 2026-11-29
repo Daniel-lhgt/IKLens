@@ -573,6 +573,7 @@ templateForm.addEventListener("submit", async (e) => {
     if (editingTemplateId) {
       const existing = templatesCache[editingTemplateId] || {};
       if (existing.createdAt) payload.createdAt = existing.createdAt;
+      if (typeof existing.copyCount === "number") payload.copyCount = existing.copyCount;
       await set(ref(database, `templates/${editingTemplateId}`), payload);
       showToast("Template updated.");
     } else {
