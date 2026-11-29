@@ -1,0 +1,85 @@
+
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "admins": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+      }
+    },
+
+    "users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)"
+      }
+    },
+
+    "templates": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$templateId": {
+        ".validate": "newData.hasChildren(['name', 'category', 'prompt', 'image', 'createdAt'])"
+      }
+    },
+
+    "submissions": {
+      ".read": "auth != null",
+      "$subId": {
+        ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (!data.exists() && newData.child('uid').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['uid', 'title', 'category', 'prompt', 'image', 'status', 'createdAt'])",
+        "uid": { ".validate": "newData.isString() && (newData.val() === auth.uid || root.child('admins').child(auth.uid).val() === true)" },
+        "title": { ".validate": "newData.isString()" },
+        "category": { ".validate": "newData.isString()" },
+        "prompt": { ".validate": "newData.isString()" },
+        "image": { ".validate": "newData.isString()" },
+        "status": { ".validate": "newData.isString()" },
+        "createdAt": { ".validate": "newData.isNumber()" }
+      }
+    },
+
+    "favorites": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+
+    "feedback": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$pushId": {
+        ".write": "auth != null && (!data.exists() || root.child('admins').child(auth.uid).val() === true)",
+        ".validate": "newData.hasChildren(['userId', 'type', 'message'])",
+        "userId":  { ".validate": "newData.isString() && newData.val() === auth.uid" },
+        "type":    { ".validate": "newData.isString()" },
+        "message": { ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 2000" },
+        "name":    { ".validate": "newData.isString()" },
+        "email":   { ".validate": "newData.isString()" },
+        "status":  { ".validate": "newData.isString()" },
+        "createdAt": { ".validate": "newData.isNumber()" }
+      }
+    },
+
+    "notifications": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        "$notifId": {
+          ".validate": "newData.hasChildren(['title', 'message', 'read', 'createdAt'])"
+        }
+      }
+    },
+
+    "app_config": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    }
+  }
+}
+
