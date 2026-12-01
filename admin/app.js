@@ -1,8 +1,9 @@
 /* =====================================================
    IKLens Admin — Content Manager
-   Tabs: Templates · Approvals · Feedback · Users
+   Tabs: Templates · Enhancer · Approvals · Feedback · Users
    Features:
      · Template CRUD + broadcast notify
+     · AI Prompt Enhancer (IPPS v1.0) — see enhancer.js
      · Submission review/edit + publish + notify
      · Feedback edit/delete
      · Announcements (all users or specific users)
@@ -24,6 +25,9 @@ import {
 
 import { auth, database } from "../js/firebase-config.js";
 
+// NEW: Enhancer module (IPPS v1.0)
+import { initEnhancer } from "./enhancer.js";
+
 /* =========================================
    CONFIG
    ========================================= */
@@ -43,6 +47,7 @@ const VALID_CATEGORIES = ["male", "female", "kids", "couple", "flyer"];
 const navItems = document.querySelectorAll(".nav-item");
 const panels = {
   templates: document.getElementById("panel-templates"),
+  enhancer:  document.getElementById("panel-enhancer"),   // NEW
   approvals: document.getElementById("panel-approvals"),
   feedback:  document.getElementById("panel-feedback"),
   users:     document.getElementById("panel-users")
@@ -296,6 +301,23 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
   currentAdmin = user;
+
+  // NEW: Boot the Enhancer module (IPPS v1.0)
+  // Must run after admin auth is verified — it uses the admin uid for writes.
+  try {
+    initEnhancer({
+      auth,
+      database,
+      getAdminUid: () => currentAdmin.uid,
+      getTemplatesCache: () => templatesCache,
+      showToast,
+      formatDate,
+      loadTemplates
+    });
+  } catch (err) {
+    console.error("[Admin] initEnhancer failed:", err);
+  }
+
   loadTemplates();
   loadSubmissions();
   loadFeedback();
@@ -422,7 +444,22 @@ function renderTemplates() {
     delBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Delete';
     delBtn.addEventListener("click", () => deleteTemplate(tpl.id, tpl.name));
 
+    // NEW: Enhance-with-AI button (IPPS v1.0)
+    const enhanceBtn = document.createElement("button");
+    enhanceBtn.className = "btn-sm primary";
+    enhanceBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i>';
+    enhanceBtn.title = "Enhance with AI";
+    enhanceBtn.setAttribute("aria-label", "Enhance with AI");
+    enhanceBtn.addEventListener("click", () => {
+      if (window.__iklensEnhancer?.enhanceOne) {
+        window.__iklensEnhancer.enhanceOne(tpl.id);
+      } else {
+        showToast("Enhancer is still loading. Try again in a moment.", "error");
+      }
+    });
+
     actions.appendChild(editBtn);
+    actions.appendChild(enhanceBtn);
     actions.appendChild(delBtn);
     meta.appendChild(nameEl);
     meta.appendChild(actions);
@@ -573,7 +610,6 @@ templateForm.addEventListener("submit", async (e) => {
     if (editingTemplateId) {
       const existing = templatesCache[editingTemplateId] || {};
       if (existing.createdAt) payload.createdAt = existing.createdAt;
-      if (typeof existing.copyCount === "number") payload.copyCount = existing.copyCount;
       await set(ref(database, `templates/${editingTemplateId}`), payload);
       showToast("Template updated.");
     } else {

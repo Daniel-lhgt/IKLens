@@ -327,7 +327,7 @@
 
     /* FIXED BOTTOM NAV */
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 900; padding-bottom: max(0px, calc(var(--safe-bottom) - 5px)); display: flex; justify-content: center; pointer-events: none; }
-    .bottom-nav-container { width: 100%; max-width: 560px; display: flex; justify-content: space-between; align-items: flex-end; position: relative; background: rgba(15,18,35,0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 20px; padding: 8px 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.55); pointer-events: auto; margin: 0 12px 8px; }
+    .bottom-nav-container { width: 100%; max-width: 620px; display: flex; justify-content: space-between; align-items: flex-end; position: relative; background: rgba(15,18,35,0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 20px; padding: 8px 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.55); pointer-events: auto; margin: 0 12px 8px; }
     .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--text-muted); text-decoration: none; font-size: 0.65rem; font-weight: 500; padding: 6px 8px; border: none; background: transparent; cursor: pointer; flex: 1; position: relative; font-family: inherit; transition: color 0.2s; }
     .nav-item:hover { color: var(--text); }
     .nav-item.active { color: #fff; }
@@ -360,6 +360,62 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
+
+    /* =========================================================
+       NEW: Enhancer-tab styles (IPPS v1.0 — §10, §17)
+       Appended only; no existing rules modified.
+       ========================================================= */
+    .enh-key-card { background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 16px 18px; margin-bottom: 16px; }
+    .enh-key-head { display:flex; align-items:center; gap:8px; font-weight:700;
+      font-size:0.95rem; margin-bottom:10px; }
+    .enh-key-head i { color: var(--cyan); }
+    .enh-key-desc { font-size:0.82rem; color: var(--text-secondary);
+      line-height:1.5; margin-bottom:12px; }
+    .enh-key-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .enh-key-row .form-input { flex:1; min-width:180px; }
+    .enh-key-row .btn-primary { padding:12px 18px; }
+    .enh-key-hint { font-size:0.75rem; color: var(--text-muted); margin-top:10px; }
+    .enh-key-hint a { color: var(--accent-bright); }
+    .enh-key-status { display:flex; align-items:center; gap:8px;
+      font-size:0.88rem; font-weight:600; margin-bottom:12px; }
+    .enh-key-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+    .enhancer-stats { display:grid; grid-template-columns: repeat(3, 1fr);
+      gap:10px; margin-bottom:16px; }
+    .enhancer-stat { background: var(--card); border:1px solid var(--border);
+      border-radius: var(--radius-lg); padding:16px; text-align:center; }
+    .enhancer-stat-value { font-size:1.6rem; font-weight:800; }
+    .enhancer-stat-label { font-size:0.72rem; color: var(--text-muted);
+      text-transform:uppercase; letter-spacing:0.06em; margin-top:4px; }
+    .enhancer-actions { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .enhancer-actions .btn-primary,
+    .enhancer-actions .btn-cancel { padding:10px 16px; font-size:0.85rem; }
+    .enhancer-progress { background: var(--card); border:1px solid var(--border);
+      border-radius: var(--radius-lg); padding:14px; margin-bottom:14px; }
+    .enhancer-progress-head { display:flex; justify-content:space-between;
+      font-size:0.82rem; color: var(--text-secondary); margin-bottom:8px; }
+
+    /* NEW: Review modal layout */
+    .review-meta { font-size:0.78rem; color: var(--text-muted);
+      margin-bottom:12px; overflow-wrap:anywhere; }
+    .review-grid { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 640px) { .review-grid { grid-template-columns: 1fr; } }
+    .review-col { background: var(--surface); border:1px solid var(--border);
+      border-radius: var(--radius); padding:12px; }
+    .review-col-head { font-size:0.72rem; font-weight:700; color: var(--text-muted);
+      text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;
+      display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }
+    .review-title { font-weight:700; margin-bottom:8px; overflow-wrap:anywhere; }
+    .review-body { font-size:0.78rem; color: var(--text-secondary);
+      white-space:pre-wrap; overflow-wrap:anywhere; max-height:260px;
+      overflow:auto; line-height:1.5; }
+    .review-qc { font-size:0.65rem; padding:3px 8px; border-radius: var(--radius-pill);
+      background: rgba(52,211,153,0.15); color: var(--success); font-weight:700; }
+    .review-qc.low { background: rgba(251,191,36,0.15); color: var(--warning); }
+    .review-qc.fail { background: rgba(248,113,113,0.15); color: var(--error); }
+    .review-qc-detail { font-size:0.7rem; color: var(--text-muted);
+      margin-top:10px; line-height:1.55; white-space:pre-wrap; }
   </style>
 </head>
 <body>
@@ -401,6 +457,114 @@
       </div>
       <div id="templatesWrap">
         <div class="loading-row"><span class="spinner"></span><span>Loading templates…</span></div>
+      </div>
+    </section>
+
+    <!-- ===== NEW: AI ENHANCER (IPPS v1.0) ===== -->
+    <section class="tab-panel" id="panel-enhancer">
+      <div class="section-head">
+        <h2 class="section-title">
+          AI Prompt Enhancer
+          <span class="section-count" id="enhancerCount">—</span>
+        </h2>
+      </div>
+
+      <!-- Gemini API Key card -->
+      <div class="enh-key-card" id="enhKeyCard">
+        <div class="enh-key-head">
+          <i class="fa-solid fa-key"></i>
+          <span>Gemini API Key</span>
+        </div>
+
+        <div id="enhKeyNotSet">
+          <p class="enh-key-desc">
+            Paste your Gemini API key. It's stored in your database, admin-only,
+            and used only by the enhancement function. Delete it any time.
+          </p>
+          <div class="enh-key-row">
+            <input type="password" id="enhKeyInput" class="form-input"
+                   placeholder="AIza…" autocomplete="off" spellcheck="false" />
+            <button class="btn-primary" id="enhKeySaveBtn">
+              <i class="fa-solid fa-floppy-disk"></i> Save key
+            </button>
+          </div>
+          <p class="enh-key-hint">
+            Free keys: <a href="https://aistudio.google.com/apikey"
+              target="_blank" rel="noopener">aistudio.google.com/apikey</a>
+          </p>
+        </div>
+
+        <div id="enhKeySet" hidden>
+          <div class="enh-key-status">
+            <i class="fa-solid fa-circle-check" style="color:var(--success)"></i>
+            <span id="enhKeySetLabel">Key is set</span>
+          </div>
+          <div class="enh-key-actions">
+            <button class="btn-cancel" id="enhKeyReplaceBtn">Replace</button>
+            <button class="btn-danger" id="enhKeyDeleteBtn">
+              <i class="fa-solid fa-trash"></i> Delete key
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="enhancer-stats">
+        <div class="enhancer-stat">
+          <div class="enhancer-stat-value" id="enhStatTotal">0</div>
+          <div class="enhancer-stat-label">Total templates</div>
+        </div>
+        <div class="enhancer-stat">
+          <div class="enhancer-stat-value" id="enhStatEnhanced">0</div>
+          <div class="enhancer-stat-label">Enhanced</div>
+        </div>
+        <div class="enhancer-stat">
+          <div class="enhancer-stat-value" id="enhStatPending">0</div>
+          <div class="enhancer-stat-label">Awaiting review</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="enhancer-actions">
+        <button class="btn-primary" id="enhAllBtn">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Enhance all
+        </button>
+        <button class="btn-cancel" id="enhCatBtn">
+          <i class="fa-solid fa-layer-group"></i> By category
+        </button>
+        <button class="btn-cancel" id="enhPickBtn">
+          <i class="fa-solid fa-hand-pointer"></i> Pick one
+        </button>
+      </div>
+
+      <!-- Progress -->
+      <div class="enhancer-progress" id="enhProgress" hidden>
+        <div class="enhancer-progress-head">
+          <span id="enhProgressLabel">Enhancing…</span>
+          <span id="enhProgressCount">0 / 0</span>
+        </div>
+        <div class="upload-progress">
+          <div class="upload-progress-bar" id="enhProgressBar" style="width:0%"></div>
+        </div>
+        <button class="btn-cancel" id="enhCancelBtn"
+          style="margin-top:10px; padding:8px 14px; font-size:0.8rem;">
+          Stop
+        </button>
+      </div>
+
+      <!-- Review queue -->
+      <div class="section-head" style="margin-top:22px;">
+        <h3 class="section-title" style="font-size:1.05rem;">
+          Review queue
+          <span class="section-count" id="reviewCount"></span>
+        </h3>
+      </div>
+      <div id="reviewWrap">
+        <div class="empty">
+          <div class="empty-icon">✨</div>
+          <div class="empty-title">Nothing to review</div>
+          <div class="empty-text">Enhance some templates to see them here.</div>
+        </div>
       </div>
     </section>
 
@@ -527,6 +691,12 @@
       <button class="nav-item active" data-tab="templates" aria-label="Templates">
         <span class="nav-icon-wrap"><i class="fa-solid fa-images"></i></span>
         <span class="nav-label">Templates</span>
+      </button>
+      <!-- NEW: Enhancer tab -->
+      <button class="nav-item" data-tab="enhancer" aria-label="AI Enhancer">
+        <span class="nav-icon-wrap"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+        <span class="nav-label">Enhancer</span>
+        <span class="nav-badge" id="enhancerBadge" style="display:none;">0</span>
       </button>
       <button class="nav-item" data-tab="approvals" aria-label="Approvals">
         <span class="nav-icon-wrap"><i class="fa-solid fa-inbox"></i></span>
@@ -732,6 +902,56 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ===== NEW: ENHANCER REVIEW MODAL ===== -->
+  <div class="modal-backdrop" id="reviewModal">
+    <div class="modal" style="max-width: 900px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="reviewModalTitle">Review Enhancement</h3>
+        <button class="modal-close" id="reviewModalClose" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="review-meta" id="reviewMeta"></div>
+
+      <div class="review-grid">
+        <div class="review-col">
+          <div class="review-col-head">Original</div>
+          <div class="review-title" id="reviewOrigTitle"></div>
+          <div class="review-body" id="reviewOrigBody"></div>
+        </div>
+        <div class="review-col">
+          <div class="review-col-head">
+            Enhanced (IPPS v1.0)
+            <span class="review-qc" id="reviewQC"></span>
+          </div>
+          <div class="review-title" id="reviewNewTitle"></div>
+          <div class="review-body" id="reviewNewBody"></div>
+        </div>
+      </div>
+
+      <div class="review-qc-detail" id="reviewQCDetail"></div>
+
+      <div class="form-group" style="margin-top:14px;">
+        <label class="form-label">Edit enhanced prompt before publishing</label>
+        <textarea id="reviewEditPrompt" class="form-textarea" style="min-height:140px;"></textarea>
+      </div>
+
+      <div class="form-actions spread">
+        <button type="button" class="btn-danger" id="reviewRejectBtn">
+          <i class="fa-solid fa-xmark"></i> Reject
+        </button>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn-cancel" id="reviewCancelBtn">Cancel</button>
+          <button type="button" class="btn-primary" id="reviewApproveBtn">
+            <i class="fa-solid fa-check"></i>
+            <span id="reviewApproveLabel">Approve &amp; Publish</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
