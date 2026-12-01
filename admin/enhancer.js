@@ -23,7 +23,7 @@ import {
 
 /* ---------- Config ---------- */
 const ENDPOINT =
-  "https://us-central1-iklens-9354a.cloudfunctions.net/enhanceTemplate";
+  "https://iklens.onrender.com/api/enhance";
 const CONCURRENCY = 3;            // parallel CF calls
 const MAX_RETRY_ON_429 = 2;       // backoff retries per template
 const RETRY_BASE_MS = 2000;       // 2s, 4s
