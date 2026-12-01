@@ -1,23 +1,14 @@
 {
   "name": "iklens-enhancer",
-  "description": "IKLens IPPS v1.0 prompt enhancement Cloud Function",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
   "main": "index.js",
-  "engines": {
-    "node": "20"
-  },
   "scripts": {
-    "serve": "firebase emulators:start --only functions",
-    "shell": "firebase functions:shell",
-    "start": "npm run shell",
-    "deploy": "firebase deploy --only functions",
-    "logs": "firebase functions:log"
+    "start": "node index.js"
   },
   "dependencies": {
-    "firebase-admin": "^13.0.1",
-    "firebase-functions": "^6.1.1"
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "firebase-admin": "^13.0.1"
   }
 }
-
