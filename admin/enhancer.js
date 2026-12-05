@@ -1,17 +1,5 @@
 /* =====================================================
    IKLens Admin — AI Prompt Enhancer module (IPPS v1.0)
-   =====================================================
-   Responsibilities:
-     · API key management (save / replace / delete via RTDB)
-     · Batch enhancement runner (all / by category / single)
-     · Live progress bar + cancel
-     · Review queue with before/after + QC breakdown
-     · Approve & publish (idempotent, reversible)
-     · Reject (keeps original untouched)
-
-   Caller (app.js) must invoke initEnhancer() AFTER
-   the admin is authenticated. See the doc block at the
-   bottom of this file for the exact init contract.
    ===================================================== */
 
 import {
@@ -22,24 +10,16 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-database.js";
 
 /* ---------- Config ---------- */
-const ENDPOINT =
-  "https://iklens.onrender.com/api/enhance";
-const CONCURRENCY = 3;            // parallel CF calls
-const MAX_RETRY_ON_429 = 2;       // backoff retries per template
-const RETRY_BASE_MS = 2000;       // 2s, 4s
+const ENDPOINT = "https://iklens.onrender.com/api/enhance";
+const CONCURRENCY = 3;            
+const MAX_RETRY_ON_429 = 2;       
+const RETRY_BASE_MS = 2000;       
 
 /* ---------- Error codes that should halt the batch ---------- */
 const FATAL_ERRORS = new Set([
-  "no_api_key",
-  "invalid_api_key",
-  "not_admin",
-  "unauthorized",
-  "invalid_token"
+  "no_api_key", "invalid_api_key", "not_admin", "unauthorized", "invalid_token"
 ]);
 
-/* =====================================================
-   Public initializer
-   ===================================================== */
 export function initEnhancer(ctx) {
   const {
     auth,
@@ -51,9 +31,7 @@ export function initEnhancer(ctx) {
     loadTemplates
   } = ctx;
 
-  /* =========================================
-     DOM
-     ========================================= */
+  /* DOM */
   const totalEl         = document.getElementById("enhStatTotal");
   const enhancedEl      = document.getElementById("enhStatEnhanced");
   const pendingEl       = document.getElementById("enhStatPending");
@@ -81,7 +59,6 @@ export function initEnhancer(ctx) {
   const reviewWrap      = document.getElementById("reviewWrap");
   const reviewCount     = document.getElementById("reviewCount");
 
-  /* Review modal */
   const reviewModal         = document.getElementById("reviewModal");
   const reviewModalClose    = document.getElementById("reviewModalClose");
   const reviewMeta          = document.getElementById("reviewMeta");
@@ -97,22 +74,15 @@ export function initEnhancer(ctx) {
   const reviewRejectBtn     = document.getElementById("reviewRejectBtn");
   const reviewCancelBtn     = document.getElementById("reviewCancelBtn");
 
-  /* =========================================
-     State
-     ========================================= */
-  let enhancementsCache = {};        // templateId -> { current, versions:{} }
+  let enhancementsCache = {};        
   let keyConfigured     = false;
   let running           = false;
   let cancelRequested   = false;
 
-  /* Review modal state */
   let activeTemplateId = null;
   let activeVersionId  = null;
 
-  /* =========================================
-     Live subscription — promptEnhancements
-     Keeps stats + queue fresh across devices.
-     ========================================= */
+  /* Live Subscriptions */
   onValue(ref(database, "promptEnhancements"), (snap) => {
     enhancementsCache = snap.exists() ? (snap.val() || {}) : {};
     renderStats();
@@ -121,10 +91,6 @@ export function initEnhancer(ctx) {
     console.error("[Enhancer] subscribe failed:", err);
   });
 
-  /* =========================================
-     Live subscription — enhancerConfig/meta
-     (key presence only; we never read the key value)
-     ========================================= */
   onValue(ref(database, "enhancerConfig/meta"), (snap) => {
     const meta = snap.val() || {};
     keyConfigured = !!meta.keySetAt;
@@ -140,17 +106,13 @@ export function initEnhancer(ctx) {
     console.error("[Enhancer] key meta subscribe failed:", err);
   });
 
-  /* =========================================
-     Key management
-     ========================================= */
+  /* Key Management */
   keySaveBtn.addEventListener("click", async () => {
     const key = keyInput.value.trim();
     if (!key) return showToast("Paste a key first.", "error");
     if (key.length < 20) return showToast("That key looks too short.", "error");
     if (!/^AIza/i.test(key)) {
-      if (!window.confirm(
-        "Gemini keys usually start with 'AIza'. Save anyway?"
-      )) return;
+      if (!window.confirm("Gemini keys usually start with 'AIza'. Save anyway?")) return;
     }
 
     keySaveBtn.disabled = true;
@@ -177,9 +139,7 @@ export function initEnhancer(ctx) {
   });
 
   keyDeleteBtn.addEventListener("click", async () => {
-    if (!window.confirm(
-      "Delete the saved key? Enhancements will stop working until you set a new one."
-    )) return;
+    if (!window.confirm("Delete the saved key? Enhancements will stop working until you set a new one.")) return;
     try {
       await update(ref(database), {
         "enhancerConfig/geminiKey": null,
@@ -192,9 +152,6 @@ export function initEnhancer(ctx) {
     }
   });
 
-  /* =========================================
-     Stats render
-     ========================================= */
   function renderStats() {
     const tpl = getTemplatesCache() || {};
     const allIds = Object.keys(tpl);
@@ -212,11 +169,10 @@ export function initEnhancer(ctx) {
       }
     }
 
-    /* Also count qc_failed versions not yet promoted to current */
     for (const id of allIds) {
       const bundle = enhancementsCache[id];
       if (!bundle?.versions) continue;
-      if (bundle.current) continue; // already counted as awaiting above
+      if (bundle.current) continue;
       for (const v of Object.values(bundle.versions)) {
         if (v?.status === "awaiting_approval") { awaiting++; break; }
       }
@@ -235,28 +191,18 @@ export function initEnhancer(ctx) {
     }
   }
 
-  /* =========================================
-     Cloud Function call (one template)
-     ========================================= */
   async function callEnhanceOne(templateId, { force = false } = {}) {
     const user = auth.currentUser;
     if (!user) return { ok: false, error: "unauthorized" };
 
     let token;
-    try {
-      token = await user.getIdToken();
-    } catch {
-      return { ok: false, error: "unauthorized" };
-    }
+    try { token = await user.getIdToken(); } catch { return { ok: false, error: "unauthorized" }; }
 
     let res;
     try {
       res = await fetch(ENDPOINT, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
-        },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify({ templateId, force })
       });
     } catch (e) {
@@ -264,11 +210,10 @@ export function initEnhancer(ctx) {
     }
 
     let json = {};
-    try { json = await res.json(); } catch { /* non-json */ }
+    try { json = await res.json(); } catch {}
 
-    if (res.status === 429) {
-      return { ok: false, error: "rate_limited", message: json?.message || "" };
-    }
+    if (res.status === 429) return { ok: false, error: "rate_limited", message: json?.message || "" };
+    
     if (!res.ok) {
       return {
         ok: false,
@@ -281,7 +226,6 @@ export function initEnhancer(ctx) {
     return { ok: true, ...json };
   }
 
-  /* With backoff on 429 */
   async function callEnhanceOneWithRetry(templateId) {
     let last;
     for (let attempt = 0; attempt <= MAX_RETRY_ON_429; attempt++) {
@@ -290,20 +234,13 @@ export function initEnhancer(ctx) {
       if (last.error !== "rate_limited") return last;
       if (attempt < MAX_RETRY_ON_429) {
         const wait = RETRY_BASE_MS * Math.pow(2, attempt);
-        await sleep(wait);
+        await new Promise(r => setTimeout(r, wait));
         if (cancelRequested) return last;
       }
     }
     return last;
   }
 
-  function sleep(ms) {
-    return new Promise(r => setTimeout(r, ms));
-  }
-
-  /* =========================================
-     Batch runner
-     ========================================= */
   async function runBatch(templateIds, label = "Enhancing") {
     if (running) return showToast("A batch is already running.", "error");
     if (!keyConfigured) return showToast("Set your API key first.", "error");
@@ -315,7 +252,7 @@ export function initEnhancer(ctx) {
     const queue = [...templateIds];
     const total = queue.length;
     let done = 0, ok = 0, skipped = 0, failed = 0;
-    let halted = null;   // reason string if we abort
+    let halted = null;   
 
     progressWrap.hidden = false;
     progressBar.style.width = "0%";
@@ -353,28 +290,20 @@ export function initEnhancer(ctx) {
       }
     };
 
-    const workers = Array.from(
-      { length: Math.min(CONCURRENCY, total) },
-      () => worker()
-    );
+    const workers = Array.from({ length: Math.min(CONCURRENCY, total) }, () => worker());
     await Promise.all(workers);
 
-    progressLabel.textContent = halted
-      ? "Halted"
-      : (cancelRequested ? "Stopped" : "Done");
+    progressLabel.textContent = halted ? "Halted" : (cancelRequested ? "Stopped" : "Done");
     cancelBtn.disabled = true;
 
-    /* Refresh templates so card grid reflects new titles/prompts */
-    try { await loadTemplates(); } catch { /* ignore */ }
+    try { await loadTemplates(); } catch {}
 
     const parts = [];
     if (ok)      parts.push(`${ok} enhanced`);
     if (skipped) parts.push(`${skipped} skipped`);
     if (failed)  parts.push(`${failed} failed`);
 
-    const summary = halted
-      ? `Halted (${halted}) · ${parts.join(" · ") || "0 processed"}`
-      : parts.join(" · ") || "Nothing to do.";
+    const summary = halted ? `Halted (${halted}) · ${parts.join(" · ") || "0 processed"}` : parts.join(" · ") || "Nothing to do.";
     showToast(summary, halted ? "error" : "success");
 
     setTimeout(() => { progressWrap.hidden = true; }, 1800);
@@ -387,79 +316,56 @@ export function initEnhancer(ctx) {
     progressLabel.textContent = "Stopping…";
   });
 
-  /* =========================================
-     Action buttons
-     ========================================= */
+  /* Action Buttons */
   allBtn.addEventListener("click", () => {
     if (!keyConfigured) return showToast("Set your API key first.", "error");
     const tpl = getTemplatesCache() || {};
     const ids = Object.keys(tpl).filter(id => !enhancementsCache[id]?.current);
     if (!ids.length) return showToast("Every template is already enhanced.");
-    if (!window.confirm(
-      `Enhance ${ids.length} template${ids.length === 1 ? "" : "s"}?\n\n` +
-      `This can take a few minutes. Templates that already have a current ` +
-      `enhancement are skipped.`
-    )) return;
+    if (!window.confirm(`Enhance ${ids.length} template${ids.length === 1 ? "" : "s"}?\n\nThis can take a few minutes.`)) return;
     runBatch(ids, "Enhancing all");
   });
 
   catBtn.addEventListener("click", () => {
     if (!keyConfigured) return showToast("Set your API key first.", "error");
     const tpl = getTemplatesCache() || {};
-    const cats = [...new Set(
-      Object.values(tpl).map(t => t.category).filter(Boolean)
-    )].sort();
+    const cats = [...new Set(Object.values(tpl).map(t => t.category).filter(Boolean))].sort();
     if (!cats.length) return showToast("No categories found.");
 
-    const pick = window.prompt(
-      `Which category to enhance?\n\nOptions: ${cats.join(", ")}`
-    );
+    const pick = window.prompt(`Which category to enhance?\n\nOptions: ${cats.join(", ")}`);
     if (!pick) return;
     const needle = pick.trim().toLowerCase();
-    if (!cats.includes(needle)) {
-      return showToast(`"${pick}" is not a known category.`, "error");
-    }
+    if (!cats.includes(needle)) return showToast(`"${pick}" is not a known category.`, "error");
+    
     const ids = Object.keys(tpl).filter(id => {
       const t = tpl[id];
-      return (t.category || "").toLowerCase() === needle
-          && !enhancementsCache[id]?.current;
+      return (t.category || "").toLowerCase() === needle && !enhancementsCache[id]?.current;
     });
+    
     if (!ids.length) return showToast(`No un-enhanced templates in "${needle}".`);
-    if (!window.confirm(
-      `Enhance ${ids.length} template${ids.length === 1 ? "" : "s"} in "${needle}"?`
-    )) return;
+    if (!window.confirm(`Enhance ${ids.length} template${ids.length === 1 ? "" : "s"} in "${needle}"?`)) return;
     runBatch(ids, `Enhancing ${needle}`);
   });
 
   pickBtn.addEventListener("click", () => {
     if (!keyConfigured) return showToast("Set your API key first.", "error");
     const tpl = getTemplatesCache() || {};
-    const id = window.prompt(
-      "Paste a template ID to enhance.\n\n" +
-      "Tip: the ✨ button on each template card does this without typing an ID."
-    );
+    const id = window.prompt("Paste a template ID to enhance.\n\nTip: the ✨ button on each template card does this without typing an ID.");
     if (!id) return;
     const trimmed = id.trim();
     if (!tpl[trimmed]) return showToast("Template not found.", "error");
     runBatch([trimmed], "Enhancing one");
   });
 
-  /* Public hook used by the template-card ✨ button in app.js */
   window.__iklensEnhancer = {
     enhanceOne(templateId) {
-      if (!keyConfigured) {
-        showToast("Set your API key first.", "error");
-        return;
-      }
+      if (!keyConfigured) return showToast("Set your API key first.", "error");
       runBatch([templateId], "Enhancing one");
     }
   };
 
-  /* =========================================
-     Review queue
-     ========================================= */
+  /* Review Queue */
   function renderReviewQueue() {
-    /* Flatten to a list of {templateId, versionId, v} */
     const items = [];
     for (const [templateId, bundle] of Object.entries(enhancementsCache)) {
       const versions = bundle?.versions || {};
@@ -475,18 +381,12 @@ export function initEnhancer(ctx) {
     reviewCount.textContent = items.length ? `${items.length} pending` : "";
 
     if (!items.length) {
-      reviewWrap.innerHTML = `
-        <div class="empty">
-          <div class="empty-icon">✨</div>
-          <div class="empty-title">Nothing to review</div>
-          <div class="empty-text">Enhance some templates to see them here.</div>
-        </div>`;
+      reviewWrap.innerHTML = `<div class="empty"><div class="empty-icon">✨</div><div class="empty-title">Nothing to review</div><div class="empty-text">Enhance some templates to see them here.</div></div>`;
       return;
     }
 
     const list = document.createElement("div");
     list.className = "submission-list";
-
     for (const { templateId, versionId, v } of items) {
       list.appendChild(buildReviewCard(templateId, versionId, v));
     }
@@ -503,13 +403,11 @@ export function initEnhancer(ctx) {
     const body = document.createElement("div");
     body.className = "sub-body";
 
-    /* Title (enhanced) */
     const title = document.createElement("div");
     title.className = "sub-title";
     title.textContent = v.enhancedTitle || v.originalTitle || "(untitled)";
     body.appendChild(title);
 
-    /* Meta row */
     const metaRow = document.createElement("div");
     metaRow.className = "sub-meta-row";
 
@@ -526,8 +424,7 @@ export function initEnhancer(ctx) {
     const qcTotal = v.qc?.total ?? 0;
     const qcBadge = document.createElement("span");
     qcBadge.className = "sub-badge";
-    qcBadge.style.background = qcTotal >= 7
-      ? "rgba(0,210,255,0.15)" : "rgba(251,191,36,0.15)";
+    qcBadge.style.background = qcTotal >= 7 ? "rgba(0,210,255,0.15)" : "rgba(251,191,36,0.15)";
     qcBadge.style.color = qcTotal >= 7 ? "var(--cyan)" : "var(--warning)";
     qcBadge.textContent = `QC ${typeof qcTotal === "number" ? qcTotal.toFixed(1) : "—"}/10`;
     metaRow.appendChild(qcBadge);
@@ -540,7 +437,6 @@ export function initEnhancer(ctx) {
     }
     body.appendChild(metaRow);
 
-    /* Prompt preview */
     if (v.enhancedPrompt) {
       const promptEl = document.createElement("div");
       promptEl.className = "sub-prompt";
@@ -548,24 +444,19 @@ export function initEnhancer(ctx) {
       body.appendChild(promptEl);
     }
 
-    /* Actions */
     const actions = document.createElement("div");
     actions.className = "sub-actions";
 
     const reviewBtn = document.createElement("button");
     reviewBtn.className = "btn-sm primary";
     reviewBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Review';
-    reviewBtn.addEventListener("click", () =>
-      openReview(templateId, versionId)
-    );
+    reviewBtn.addEventListener("click", () => openReview(templateId, versionId));
     actions.appendChild(reviewBtn);
 
     const rejectBtn = document.createElement("button");
     rejectBtn.className = "btn-sm danger";
     rejectBtn.innerHTML = '<i class="fa-solid fa-xmark"></i> Reject';
-    rejectBtn.addEventListener("click", () =>
-      rejectVersion(templateId, versionId)
-    );
+    rejectBtn.addEventListener("click", () => rejectVersion(templateId, versionId));
     actions.appendChild(rejectBtn);
 
     body.appendChild(actions);
@@ -573,9 +464,7 @@ export function initEnhancer(ctx) {
     return card;
   }
 
-  /* =========================================
-     Review modal
-     ========================================= */
+  /* Review Modal */
   function openReview(templateId, versionId) {
     const v = enhancementsCache[templateId]?.versions?.[versionId];
     if (!v) return;
@@ -583,10 +472,7 @@ export function initEnhancer(ctx) {
     activeTemplateId = templateId;
     activeVersionId  = versionId;
 
-    reviewMeta.textContent =
-      `Template ${templateId} · ${v.model || "—"} · ` +
-      `${v.tokensIn || 0} in / ${v.tokensOut || 0} out · ` +
-      `${formatDate(v.createdAt)}`;
+    reviewMeta.textContent = `Template ${templateId} · ${v.model || "—"} · ${v.tokensIn || 0} in / ${v.tokensOut || 0} out · ${formatDate(v.createdAt)}`;
 
     reviewOrigTitle.textContent = v.originalTitle || "(untitled)";
     reviewOrigBody.textContent  = v.originalPrompt || "";
@@ -601,19 +487,11 @@ export function initEnhancer(ctx) {
     if (qcTotal < 7)  reviewQC.classList.add("low");
     if (v.status === "qc_failed") reviewQC.classList.add("fail");
 
-    /* QC detail line */
     const lines = [];
     if (v.qc?.scores) {
       const s = v.qc.scores;
       const fmt = (x) => typeof x === "number" ? x.toFixed(1) : "—";
-      lines.push(
-        `conceptFidelity ${fmt(s.conceptFidelity)} · ` +
-        `visualDetail ${fmt(s.visualDetail)} · ` +
-        `technicalCoherence ${fmt(s.technicalCoherence)} · ` +
-        `completeness ${fmt(s.completeness)} · ` +
-        `nonRepetitive ${fmt(s.nonRepetitive)} · ` +
-        `actionability ${fmt(s.actionability)}`
-      );
+      lines.push(`conceptFidelity ${fmt(s.conceptFidelity)} · visualDetail ${fmt(s.visualDetail)} · technicalCoherence ${fmt(s.technicalCoherence)} · completeness ${fmt(s.completeness)} · nonRepetitive ${fmt(s.nonRepetitive)} · actionability ${fmt(s.actionability)}`);
     }
     if (Array.isArray(v.qc?.issues) && v.qc.issues.length) {
       lines.push("Issues: " + v.qc.issues.join(" · "));
@@ -623,12 +501,9 @@ export function initEnhancer(ctx) {
     }
     reviewQCDetail.textContent = lines.join("\n");
 
-    /* Publish button — only allow when QC passed */
     const canPublish = v.status === "awaiting_approval";
     reviewApproveBtn.disabled = !canPublish;
-    reviewApproveBtn.title = canPublish
-      ? "Publish to templates"
-      : "QC failed — reject this version or retry enhancement";
+    reviewApproveBtn.title = canPublish ? "Publish to templates" : "QC failed — reject this version or retry enhancement";
 
     reviewModal.classList.add("open");
   }
@@ -641,50 +516,41 @@ export function initEnhancer(ctx) {
 
   reviewModalClose.addEventListener("click", closeReview);
   reviewCancelBtn.addEventListener("click", closeReview);
-  reviewModal.addEventListener("click", (e) => {
-    if (e.target === reviewModal) closeReview();
-  });
+  reviewModal.addEventListener("click", (e) => { if (e.target === reviewModal) closeReview(); });
 
-  /* Approve & publish */
+  /* Approve & Publish */
   reviewApproveBtn.addEventListener("click", async () => {
     if (!activeTemplateId || !activeVersionId) return;
     const v = enhancementsCache[activeTemplateId]?.versions?.[activeVersionId];
     if (!v) return;
-    if (v.status !== "awaiting_approval") {
-      return showToast("This version did not pass QC. Reject or re-enhance.", "error");
-    }
+    if (v.status !== "awaiting_approval") return showToast("This version did not pass QC. Reject or re-enhance.", "error");
 
     const editedPrompt = reviewEditPrompt.value.trim();
     if (!editedPrompt) return showToast("Prompt cannot be empty.", "error");
 
     reviewApproveBtn.disabled = true;
-    reviewApproveLabel.innerHTML =
-      '<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Publishing…';
+    reviewApproveLabel.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Publishing…';
 
     try {
       const now = Date.now();
       const updates = {};
 
-      /* Publish only these fields — never touch image, category, createdAt, etc. */
+      // Ensure the title header is at the top of the prompt being saved
+      const finalPromptText = `TITLE: ${v.enhancedTitle.toUpperCase()}\n----------------------------------------\n${editedPrompt.replace(/^TITLE:.*?\n----------------------------------------\n/i, "")}`;
+
       updates[`templates/${activeTemplateId}/name`]   = v.enhancedTitle;
-      updates[`templates/${activeTemplateId}/prompt`] = editedPrompt;
+      updates[`templates/${activeTemplateId}/prompt`] = finalPromptText;
 
-      updates[`promptEnhancements/${activeTemplateId}/versions/${activeVersionId}/status`] =
-        "published";
-      updates[`promptEnhancements/${activeTemplateId}/versions/${activeVersionId}/publishedAt`] =
-        now;
-      updates[`promptEnhancements/${activeTemplateId}/versions/${activeVersionId}/publishedPrompt`] =
-        editedPrompt;
-      updates[`promptEnhancements/${activeTemplateId}/versions/${activeVersionId}/publishedBy`] =
-        getAdminUid();
-
+      updates[`promptEnhancements/${activeTemplateId}/versions/${activeVersionId}/status`] = "published";
+      updates[`promptEnhancements/${activeTemplateId}/versions/${activeVersionId}/publishedAt`] = now;
+      updates[`promptEnhancements/${activeTemplateId}/versions/${activeVersionId}/publishedPrompt`] = finalPromptText;
+      updates[`promptEnhancements/${activeTemplateId}/versions/${activeVersionId}/publishedBy`] = getAdminUid();
       updates[`promptEnhancements/${activeTemplateId}/current`] = activeVersionId;
 
       await update(ref(database), updates);
-
       showToast("Published.");
       closeReview();
-      try { await loadTemplates(); } catch { /* ignore */ }
+      try { await loadTemplates(); } catch {}
     } catch (e) {
       console.error("[Enhancer] publish failed:", e);
       showToast("Publish failed. Try again.", "error");
@@ -694,25 +560,19 @@ export function initEnhancer(ctx) {
     }
   });
 
-  /* Reject (both from modal and inline) */
   reviewRejectBtn.addEventListener("click", async () => {
     if (!activeTemplateId || !activeVersionId) return;
-    if (!window.confirm(
-      "Reject this enhancement? The original template stays unchanged."
-    )) return;
+    if (!window.confirm("Reject this enhancement? The original template stays unchanged.")) return;
     await rejectVersion(activeTemplateId, activeVersionId, { fromModal: true });
   });
 
   async function rejectVersion(templateId, versionId, { fromModal = false } = {}) {
     try {
-      await update(
-        ref(database, `promptEnhancements/${templateId}/versions/${versionId}`),
-        {
-          status: "rejected",
-          rejectedAt: Date.now(),
-          rejectedBy: getAdminUid()
-        }
-      );
+      await update(ref(database, `promptEnhancements/${templateId}/versions/${versionId}`), {
+        status: "rejected",
+        rejectedAt: Date.now(),
+        rejectedBy: getAdminUid()
+      });
       showToast("Rejected.");
       if (fromModal) closeReview();
     } catch (e) {
@@ -721,48 +581,20 @@ export function initEnhancer(ctx) {
     }
   }
 
-  /* =========================================
-     ESC closes review modal (app.js handles
-     the other three modals)
-     ========================================= */
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (reviewModal.classList.contains("open")) closeReview();
   });
 
-  /* =========================================
-     Boot: initial render + load
-     ========================================= */
   (async () => {
     try {
-      /* Read once so the tab isn't blank before the subscription lands */
       const snap = await get(ref(database, "promptEnhancements"));
       enhancementsCache = snap.exists() ? (snap.val() || {}) : {};
       renderStats();
       renderReviewQueue();
     } catch (e) {
       console.error("[Enhancer] initial load failed:", e);
-      reviewWrap.innerHTML = `
-        <div class="empty">
-          <div class="empty-icon">⚠️</div>
-          <div class="empty-title">Could not load enhancements</div>
-          <div class="empty-text">Check your connection and try again.</div>
-        </div>`;
+      reviewWrap.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">Could not load enhancements</div><div class="empty-text">Check your connection and try again.</div></div>`;
     }
   })();
 }
-
-/* =====================================================
-   initEnhancer contract (for app.js)
-
-   initEnhancer({
-     auth,               // firebase auth instance
-     database,           // firebase database instance
-     getAdminUid: () => currentAdmin.uid,
-     getTemplatesCache: () => templatesCache,
-     showToast,          // (msg, type?) => void
-     formatDate,         // (ts) => string
-     loadTemplates       // () => Promise<void>
-   });
-   ===================================================== */
-
