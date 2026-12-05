@@ -9,13 +9,11 @@ app.use(cors());
 app.use(express.json());
 
 // --- FIREBASE ADMIN SETUP ---
-// Render needs the service account JSON to talk to Firebase.
 let serviceAccount;
 try {
   if (process.env.FIREBASE_SERVICE_ACCOUNT) {
     serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
   } else {
-    // Fallback for local testing if you have a serviceAccountKey.json
     serviceAccount = (await import("./serviceAccountKey.json", { with: { type: "json" } })).default;
   }
 } catch (e) {
@@ -182,8 +180,16 @@ async function callGemini({ apiKey, system, user, schema, temperature = 0.35 }) 
 }
 
 const SECTION_ORDER = ["creativeDirection", "subject", "identity", "outfit", "composition", "environment", "lighting", "typography", "quality", "restrictions"];
-function buildPromptText(sections) {
+
+function buildPromptText(title, sections) {
   const lines = [];
+  
+  // Premium Title Header
+  if (title) {
+    lines.push(`TITLE: ${title.toUpperCase()}`);
+    lines.push("----------------------------------------");
+  }
+
   for (const key of SECTION_ORDER) {
     const v = (sections[key] || "").trim();
     if (v) lines.push(`${key.charAt(0).toUpperCase() + key.slice(1)}: ${v}`);
@@ -220,12 +226,12 @@ app.post("/api/enhance", async (req, res) => {
     const userMsg = `<original_category>${tpl.category}</original_category>\n<original_title>${tpl.name}</original_title>\n<original_prompt>${tpl.prompt}</original_prompt>`;
     const gen = await callGemini({ apiKey, system: IPPS_SYSTEM, user: userMsg, schema: GENERATION_SCHEMA });
 
-    const qcUser = `<original>${tpl.prompt}</original>\n<enhanced>${buildPromptText(gen.sections)}</enhanced>`;
+    const qcUser = `<original>${tpl.prompt}</original>\n<enhanced>${buildPromptText(gen.title, gen.sections)}</enhanced>`;
     const qc = await callGemini({ apiKey, system: QC_SYSTEM, user: qcUser, schema: QC_SCHEMA, temperature: 0.1 });
 
     const qcPassed = qc.total >= 7;
     const versionId = db.ref(`promptEnhancements/${templateId}/versions`).push().key;
-    const finalPrompt = buildPromptText(gen.sections);
+    const finalPrompt = buildPromptText(gen.title, gen.sections);
 
     const versionData = {
       templateId, ippsVersion: "1.0", originalTitle: tpl.name, originalPrompt: tpl.prompt,
