@@ -6,6 +6,12 @@
   <meta name="theme-color" content="#07090e">
   <meta name="color-scheme" content="dark">
 
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="images/IKLens - AI Image prompting platform.png">
+
   <!-- Primary Meta Tags -->
   <title>IKLens - Copy-ready prompts for AI portraits, couples, kids &amp; flyers</title>
   <meta name="title" content="IKLens - Copy-ready prompts for AI portraits, couples, kids &amp; flyers">
@@ -424,6 +430,15 @@
   <script type="module">
     import { auth } from "./js/firebase-config.js";
     import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.log('Service Worker registration failed: ', err);
+        });
+      });
+    }
 
     const SPLASH_CAP_MS = 600;
     let redirected = false;
