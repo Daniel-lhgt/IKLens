@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#05070b">
+  <meta name="color-scheme" content="dark">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="images/IKLens - AI Image prompting platform.png">
+
+  <!-- Primary Meta Tags -->
+  <title>IKLens - Copy-ready prompts for AI portraits, couples, kids &amp; flyers</title>
+  <meta name="title" content="IKLens - Copy-ready prompts for AI portraits, couples, kids &amp; flyers">
+  <meta name="description" content="Browse AI image prompts with example results for portraits, couples, kids and flyers. Copy a prompt and paste it into ChatGPT, Gemini, Leonardo, Midjourney and more.">
+
+  <link rel="canonical" href="https://iklens.netlify.app/" />
+  <link rel="icon" type="image/png" href="images/IKLens - AI Image prompting platform.png">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://iklens.netlify.app/">
+  <meta property="og:title" content="IKLens - Copy-ready prompts for AI portraits, couples, kids &amp; flyers">
+  <meta property="og:description" content="Pick a prompt, copy it, and paste it into your favorite AI image tool.">
+  <meta property="og:image" content="https://iklens.netlify.app/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="IKLens, AI Prompt Studio: a glowing blue and purple light wave beside a portrait of a woman in a dark blazer">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="IKLens - Copy-ready prompts for AI portraits, couples, kids &amp; flyers">
+  <meta name="twitter:description" content="Pick a prompt, copy it, and paste it into your favorite AI image tool.">
+  <meta name="twitter:image" content="https://iklens.netlify.app/images/og-image.jpg">
+
+  <!-- Performance: Preconnect -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+  <link rel="preconnect" href="https://api.cloudinary.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Shared Design System -->
+  <link rel="preload" as="style" href="js/design-system.css">
+  <link rel="stylesheet" href="js/design-system.css">
+
+  <!-- Module preload -->
+  <link rel="modulepreload" href="js/firebase-config.js">
+  <link rel="modulepreload" href="js/router.js">
+  <link rel="modulepreload" href="js/app.js">
+
+  <style>
+    :root {
+      --bg-obsidian: #05070b;
+      --bg-surface: rgba(12, 16, 26, 0.74);
+      --bg-elevated: rgba(19, 25, 39, 0.84);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --brand-cyan: #00d2ff;
+      --brand-purple: #8a2be2;
+      --brand-gradient: linear-gradient(135deg, #00d2ff 0%, #6366f1 50%, #8a2be2 100%);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-xl: 28px;
+      --radius-pill: 9999px;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.5rem;
+      --space-6: 2rem;
+      --space-8: 3rem;
+      --space-10: 4.5rem;
+      --space-12: 6rem;
+      --shadow-glow: 0 0 40px rgba(0, 210, 255, 0.16), 0 0 70px rgba(138, 43, 226, 0.14);
+      --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-smooth: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    /* Ambient Orbs + Noise */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.35;
+      will-change: transform;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-cyan {
+      width: 52vw;
+      height: 52vw;
+      max-width: 680px;
+      max-height: 680px;
+      top: -18%;
+      left: -12%;
+      background: radial-gradient(circle, rgba(0, 210, 255, 0.55) 0%, rgba(0, 210, 255, 0) 70%);
+    }
+
+    .orb-purple {
+      width: 58vw;
+      height: 58vw;
+      max-width: 760px;
+      max-height: 760px;
+      top: 12%;
+      right: -18%;
+      background: radial-gradient(circle, rgba(138, 43, 226, 0.5) 0%, rgba(138, 43, 226, 0) 70%);
+      animation-delay: -6s;
+    }
+
+    .orb-bottom {
+      width: 48vw;
+      height: 48vw;
+      max-width: 600px;
+      max-height: 600px;
+      bottom: -20%;
+      left: 25%;
+      background: radial-gradient(circle, rgba(0, 210, 255, 0.25) 0%, rgba(138, 43, 226, 0.25) 45%, transparent 72%);
+      animation-delay: -11s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(24px, 32px, 0) scale(1.08); }
+    }
+
+    .noise-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    #app-landing {
+      position: relative;
+      z-index: 2;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-4);
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 var(--space-5); }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1.35rem;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 0.94rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+      white-space: nowrap;
+      min-height: 44px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--brand-gradient);
+      color: #ffffff;
+      box-shadow: 0 8px 28px rgba(0, 210, 255, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(0, 210, 255, 0.4), 0 0 24px rgba(138, 43, 226, 0.35);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(0, 210, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* FLOATING PILL NAVBAR */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: var(--space-3) var(--space-3) 0;
+      transition: all var(--transition-smooth);
+    }
+
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-pill);
+      background: rgba(10, 14, 24, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: all var(--transition-smooth);
+    }
+
+    .navbar.scrolled .nav-inner {
+      background: rgba(6, 9, 16, 0.86);
+      border-color: rgba(0, 210, 255, 0.25);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 210, 255, 0.08);
+      padding: 0.55rem 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.18rem;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.2), rgba(138, 43, 226, 0.25));
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 1.5rem;
+      margin-left: auto;
+      margin-right: 0.5rem;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color var(--transition-fast);
+    }
+
+    .nav-links a:hover { color: var(--brand-cyan); }
+    @media (min-width: 820px) { .nav-links { display: flex; } }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-actions .btn {
+      padding: 0.52rem 1rem;
+      font-size: 0.88rem;
+      min-height: 38px;
+    }
+
+    .mobile-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    @media (min-width: 820px) { .mobile-menu-btn { display: none; } }
+
+    .mobile-drawer {
+      display: none;
+      max-width: 1180px;
+      margin: 0.6rem auto 0;
+      padding: 1rem;
+      border-radius: var(--radius-lg);
+      background: rgba(8, 12, 22, 0.95);
+      border: 1px solid rgba(0, 210, 255, 0.22);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      flex-direction: column;
+      gap: 0.35rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .mobile-drawer.open { display: flex; }
+
+    .mobile-drawer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .mobile-drawer a:hover {
+      background: rgba(0, 210, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    .mobile-drawer-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 0.35rem 0;
+    }
+
+    .mobile-drawer a.mobile-signin-link {
+      color: var(--brand-cyan);
+      font-weight: 600;
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+      padding: var(--space-6) 0 var(--space-10);
+      position: relative;
+    }
+
+    @media (min-width: 960px) {
+      .hero-section { padding: var(--space-10) 0 var(--space-12); }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+      align-items: center;
+    }
+
+    @media (min-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: var(--space-8);
+      }
+    }
+
+    .hero-content { text-align: center; }
+    @media (min-width: 960px) { .hero-content { text-align: left; } }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.42rem 1rem;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 210, 255, 0.08);
+      border: 1px solid rgba(0, 210, 255, 0.32);
+      color: #b8f1ff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: var(--space-4);
+      box-shadow: 0 0 24px rgba(0, 210, 255, 0.14);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand-cyan);
+      box-shadow: 0 0 10px var(--brand-cyan);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.15rem, 5vw, 3.85rem);
+      line-height: 1.06;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      margin-bottom: var(--space-4);
+      color: var(--text-primary);
+    }
+
+    .gradient-text {
+      background: var(--brand-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-description {
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      color: var(--text-secondary);
+      margin: 0 auto var(--space-5);
+      max-width: 520px;
+      line-height: 1.65;
+    }
+
+    @media (min-width: 960px) { .hero-description { margin-inline: 0; } }
+
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    @media (min-width: 960px) { .hero-cta-group { justify-content: flex-start; } }
+
+    .tools-strip {
+      margin-top: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    @media (min-width: 960px) { .tools-strip { align-items: flex-start; } }
+
+    .tools-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tools-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    @media (min-width: 960px) { .tools-pills { justify-content: flex-start; } }
+
+    .tool-pill {
+      padding: 0.34rem 0.78rem;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .tool-pill:hover {
+      border-color: rgba(0, 210, 255, 0.4);
+      color: #fff;
+    }
+
+    /* Hero Bento Collage */
+    .hero-composition {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.9rem;
+    }
+
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 20, 32, 0.9);
+      box-shadow: var(--shadow-card);
+      aspect-ratio: 4 / 5;
+      transition: transform var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+    }
+
+    .hero-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 210, 255, 0.55);
+      box-shadow: var(--shadow-card), 0 0 32px rgba(0, 210, 255, 0.18);
+    }
+
+    .hero-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-card:hover img { transform: scale(1.06); }
+
+    .hero-card-featured {
+      grid-column: span 2;
+      aspect-ratio: 16 / 9;
+    }
+
+    .hero-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(5, 7, 11, 0.88) 0%, rgba(5, 7, 11, 0.15) 45%, transparent 100%);
+      display: flex;
+      align-items: flex-end;
+      padding: 0.9rem;
+    }
+
+    .glass-caption {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 7, 11, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* SECTIONS */
+    .section {
+      padding: var(--space-8) 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      scroll-margin-top: 84px;
+    }
+
+    @media (min-width: 960px) { .section { padding: var(--space-12) 0; } }
+
+    .section-header {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto var(--space-6);
+    }
+
+    @media (min-width: 960px) { .section-header { margin-bottom: var(--space-8); } }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      color: var(--brand-cyan);
+      margin-bottom: 0.6rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 4vw, 2.65rem);
+      font-weight: 800;
+      letter-spacing: -0.028em;
+      margin-bottom: 0.75rem;
+      line-height: 1.15;
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      font-size: 1.04rem;
+      line-height: 1.65;
+    }
+
+    /* LIVE PROMPT PREVIEW DEMO */
+    .demo-wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+      border-radius: var(--radius-xl);
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.45), rgba(255, 255, 255, 0.08), rgba(138, 43, 226, 0.45));
+      box-shadow: var(--shadow-glow);
+    }
+
+    .demo-card {
+      border-radius: calc(var(--radius-xl) - 1px);
+      background: rgba(8, 12, 22, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      padding: 1.15rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    @media (min-width: 780px) {
+      .demo-card {
+        padding: 1.85rem;
+        grid-template-columns: 0.85fr 1.15fr;
+        gap: 2rem;
+      }
+    }
+
+    .demo-preview-img {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      aspect-ratio: 16 / 10;
+      background: #0d1220;
+    }
+
+    @media (min-width: 780px) {
+      .demo-preview-img { aspect-ratio: 4 / 5; }
+    }
+
+    .demo-preview-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+    }
+
+    .demo-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .demo-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .demo-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.72rem;
+      border-radius: var(--radius-pill);
+      background: rgba(138, 43, 226, 0.16);
+      border: 1px solid rgba(138, 43, 226, 0.4);
+      color: #e9d5ff;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .demo-prompt-box {
+      background: rgba(5, 7, 11, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      user-select: all;
+    }
+
+    .demo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .quick-launch {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .quick-launch-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-right: 0.2rem;
+    }
+
+    .launch-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.32rem 0.72rem;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      transition: all var(--transition-fast);
+    }
+
+    .launch-pill:hover {
+      border-color: var(--brand-cyan);
+      color: #fff;
+      background: rgba(0, 210, 255, 0.1);
+    }
+
+    /* CATEGORIES BENTO GRID */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 960px) {
+      .category-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1.1rem;
+      }
+    }
+
+    .category-card {
+      position: relative;
+      display: block;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #0d1220;
+      color: inherit;
+      text-decoration: none;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+    }
+
+    .category-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(0, 210, 255, 0.6);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 210, 255, 0.16);
+    }
+
+    .category-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .category-card:hover img { transform: scale(1.07); }
+
+    .category-card-body {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 2.5rem 0.9rem 0.9rem;
+      background: linear-gradient(to top, rgba(5, 7, 11, 0.95) 0%, rgba(5, 7, 11, 0.72) 55%, transparent 100%);
+    }
+
+    .category-card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .category-card-desc {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+      margin-top: 0.2rem;
+    }
+
+    @media (max-width: 959px) {
+      .category-card:last-child:nth-child(odd) {
+        grid-column: span 2;
+        aspect-ratio: 2 / 1;
+      }
+    }
+
+    /* HOW IT WORKS */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 820px) {
+      .workflow-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.75rem;
+      }
+    }
+
+    .workflow-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      position: relative;
+      transition: transform var(--transition-smooth), border-color var(--transition-smooth);
+    }
+
+    @media (min-width: 820px) {
+      .workflow-card { padding: 1.85rem; }
+      .workflow-card:not(:last-child)::after {
+        content: "→";
+        position: absolute;
+        top: 2.3rem;
+        right: -1.15rem;
+        font-size: 1.25rem;
+        color: rgba(0, 210, 255, 0.6);
+        font-weight: 700;
+      }
+    }
+
+    .workflow-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 210, 255, 0.42);
+    }
+
+    .workflow-step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--brand-cyan);
+      background: rgba(0, 210, 255, 0.1);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      margin-bottom: 1rem;
+    }
+
+    .workflow-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      color: #fff;
+    }
+
+    .workflow-desc {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .faq-item {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .faq-item:hover, .faq-item[open] {
+      border-color: rgba(0, 210, 255, 0.38);
+      background: var(--bg-elevated);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1.05rem 1.25rem;
+      font-weight: 600;
+      font-size: 0.98rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      color: #f8fafc;
+    }
+
+    .faq-item summary::-webkit-details-marker { display: none; }
+
+    .faq-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(0, 210, 255, 0.1);
+      color: var(--brand-cyan);
+      font-size: 1.2rem;
+      flex: none;
+      transition: transform var(--transition-fast), background var(--transition-fast);
+    }
+
+    .faq-item[open] .faq-icon {
+      transform: rotate(45deg);
+      background: rgba(138, 43, 226, 0.2);
+      color: #e9d5ff;
+    }
+
+    .faq-item p {
+      padding: 0 1.25rem 1.15rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      font-size: 0.94rem;
+    }
+
+    /* FINAL CTA */
+    .cta-banner {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, rgba(0, 210, 255, 0.18), transparent 55%),
+                  radial-gradient(circle at 80% 80%, rgba(138, 43, 226, 0.22), transparent 55%),
+                  rgba(10, 14, 24, 0.85);
+      border: 1px solid rgba(0, 210, 255, 0.3);
+      border-radius: var(--radius-xl);
+      padding: clamp(2.4rem, 6vw, 4.5rem) 1.35rem;
+      text-align: center;
+      box-shadow: var(--shadow-glow);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .cta-title {
+      font-size: clamp(1.8rem, 4.5vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+    }
+
+    .cta-desc {
+      color: #cbd5e1;
+      max-width: 520px;
+      margin: 0 auto 1.65rem;
+      font-size: 1.02rem;
+      line-height: 1.6;
+    }
+
+    /* FOOTER */
+    .footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 2rem 0;
+      background: rgba(5, 7, 11, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .footer-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.4rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color var(--transition-fast);
+    }
+
+    .footer-links a:hover { color: var(--brand-cyan); }
+
+    .footer-text {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* TOAST */
+    .toast-notice {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      padding: 0.72rem 1.25rem;
+      border-radius: var(--radius-pill);
+      background: rgba(8, 12, 22, 0.95);
+      border: 1px solid rgba(0, 210, 255, 0.55);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 24px rgba(0, 210, 255, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 250ms ease, transform 250ms ease;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toast-notice.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ============================================================
+       MOBILE & SMALL-SCREEN LAYOUT (IMAGES FIRST, CLEAN PILL NAV)
+       ============================================================ */
+    @media (max-width: 959px) {
+      .hero-composition { order: -1; }
+      .hero-content { order: 1; }
+    }
+
+    @media (max-width: 540px) {
+      .navbar { padding: 0.55rem 0.7rem 0; }
+      .nav-inner { padding: 0.48rem 0.68rem; gap: 0.45rem; }
+      .brand { font-size: 1.05rem; gap: 0.5rem; }
+      .brand-logo { width: 28px; height: 28px; }
+      .nav-actions .btn-ghost { display: none; }
+      .nav-actions .btn-primary {
+        padding: 0.46rem 0.88rem;
+        font-size: 0.84rem;
+        min-height: 36px;
+      }
+      .mobile-menu-btn { width: 36px; height: 36px; }
+
+      .hero-section { padding: var(--space-4) 0 var(--space-8); }
+      .hero-grid { gap: var(--space-5); }
+
+      /* Hero bento: featured left, two stacked previews right */
+      .hero-composition {
+        grid-template-columns: 1.35fr 0.65fr;
+        gap: 0.55rem;
+      }
+      .hero-card { border-radius: var(--radius-md); }
+      .hero-card-featured {
+        grid-column: span 1;
+        grid-row: span 2;
+        aspect-ratio: auto;
+        min-height: 216px;
+      }
+      .hero-composition > .hero-card:not(.hero-card-featured) {
+        aspect-ratio: 4 / 3;
+        min-height: 105px;
+      }
+      .hero-card-overlay { padding: 0.55rem; }
+      .glass-caption { font-size: 0.72rem; padding: 0.25rem 0.6rem; }
+
+      .badge-pill { font-size: 0.76rem; padding: 0.35rem 0.8rem; }
+      .hero-title { font-size: clamp(1.9rem, 8.2vw, 2.35rem); }
+      .hero-description { font-size: 0.96rem; }
+      .hero-cta-group { flex-direction: column; width: 100%; gap: 0.6rem; }
+      .hero-cta-group .btn { width: 100%; }
+      .tools-strip { margin-top: var(--space-4); }
+
+      .demo-prompt-box { font-size: 0.84rem; padding: 0.85rem; }
+      .demo-actions { flex-direction: column; align-items: stretch; }
+      .demo-actions .btn { width: 100%; }
+
+      .category-grid { gap: 0.6rem; }
+      .category-card { border-radius: var(--radius-md); }
+      .category-card-body { padding: 2.1rem 0.75rem 0.75rem; }
+      .category-card-title { font-size: 0.96rem; }
+      .category-card-desc { font-size: 0.75rem; }
+
+      .cta-banner .btn { width: 100%; }
+
+      .footer-container { flex-direction: column; text-align: center; gap: 1rem; }
+      .footer-links { justify-content: center; gap: 1.1rem; }
+    }
+
+    @media (max-width: 380px) {
+      .hero-composition { grid-template-columns: repeat(2, 1fr); }
+      .hero-card-featured {
+        grid-column: span 2;
+        grid-row: auto;
+        aspect-ratio: 16 / 10;
+        min-height: 0;
+      }
+      .hero-composition > .hero-card:not(.hero-card-featured) {
+        aspect-ratio: 1 / 1;
+        min-height: 0;
+      }
+      .category-grid { grid-template-columns: 1fr; }
+      .category-card,
+      .category-card:last-child:nth-child(odd) {
+        grid-column: span 1;
+        aspect-ratio: 16 / 10;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Neon Orbs & Fine Noise Texture -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-purple"></div>
+    <div class="orb orb-bottom"></div>
+  </div>
+  <div class="noise-layer" aria-hidden="true"></div>
+
+  <div id="app-landing">
+
+    <!-- FLOATING PILL NAVBAR -->
+    <header class="navbar" id="navbar">
+      <div class="nav-inner">
+        <a href="index.html" class="brand" aria-label="IKLens Home">
+          <img
+            src="images/IKLens - AI Image prompting platform.png"
+            alt=""
+            class="brand-logo"
+            width="32"
+            height="32"
+            onerror="this.onerror=null;this.src='https://placehold.co/64x64/0b1220/00d2ff?text=IK';"
+          />
+          <span>IKLens</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Page sections">
+          <a href="#preview">Live Preview</a>
+          <a href="#categories">Categories</a>
+          <a href="#how">How it works</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="login.html" class="btn btn-ghost">Sign in</a>
+          <a href="signup.html" class="btn btn-primary">Sign up</a>
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+        <a href="#preview">Live Preview</a>
+        <a href="#categories">Categories</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+        <div class="mobile-drawer-divider" aria-hidden="true"></div>
+        <a href="login.html" class="mobile-signin-link">Sign in</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- HERO SECTION -->
+      <section class="hero-section">
+        <div class="container hero-grid">
+          <div class="hero-content">
+            <div class="badge-pill">
+              <span class="badge-dot" aria-hidden="true"></span>
+              Prompts for portraits, couples, kids &amp; flyers
+            </div>
+
+            <h1 class="hero-title">
+              Copy-ready prompts for stunning <span class="gradient-text">AI portraits and flyers</span>
+            </h1>
+
+            <p class="hero-description">
+              Browse prompts with example results, copy the one you like, and paste it into ChatGPT, Gemini, or your favorite AI image tool.
+            </p>
+
+            <div class="hero-cta-group">
+              <a href="signup.html" class="btn btn-primary">Browse prompts</a>
+              <a href="#categories" class="btn btn-ghost">See examples</a>
+            </div>
+
+            <div class="tools-strip">
+              <span class="tools-label">Works seamlessly with</span>
+              <div class="tools-pills">
+                <span class="tool-pill">ChatGPT</span>
+                <span class="tool-pill">Gemini</span>
+                <span class="tool-pill">Leonardo</span>
+                <span class="tool-pill">Midjourney</span>
+                <span class="tool-pill">Claude</span>
+                <span class="tool-pill">Playground</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-composition">
+            <div class="hero-card hero-card-featured">
+              <img
+                src="images/Gemini_Generated_Image_k46mg6k46mg6k46m.jpg"
+                alt="AI portrait of a smiling man in a sunlit cafe"
+                width="1408"
+                height="768"
+                fetchpriority="high"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x450/0f172a/00d2ff?text=Cafe+Portrait';"
+              />
+              <div class="hero-card-overlay">
+                <span class="glass-caption">Cafe portrait</span>
+              </div>
+            </div>
+            <div class="hero-card">
+              <img
+                src="images/1791184348754.jpg"
+                alt="AI portrait of a woman with a notebook and coffee in a bright library"
+                width="848"
+                height="1264"
+                onerror="this.onerror=null;this.src='https://placehold.co/400x500/13192b/8a2be2?text=Editorial+Portrait';"
+              />
+              <div class="hero-card-overlay">
+                <span class="glass-caption">Editorial portrait</span>
+              </div>
+            </div>
+            <div class="hero-card">
+              <img
+                src="images/grok_image_1791184030387.jpg"
+                alt="AI portrait of a woman in a green dress walking down a sunlit street"
+                width="768"
+                height="1152"
+                onerror="this.onerror=null;this.src='https://placehold.co/400x500/0f172a/00d2ff?text=Street+Style';"
+              />
+              <div class="hero-card-overlay">
+                <span class="glass-caption">Street style</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE LIVE PROMPT PREVIEW DEMO -->
+      <section id="preview" class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Live Preview</span>
+            <h2 class="section-title">Try copying a prompt right now</h2>
+            <p class="section-subtitle">See how every IKLens prompt pairs a visual preview with clean, copy-ready text.</p>
+          </div>
+
+          <div class="demo-wrapper">
+            <div class="demo-card">
+              <div class="demo-preview-img">
+                <img
+                  src="images/1791184348754.jpg"
+                  alt="Editorial library portrait example result"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/400x500/0f172a/00d2ff?text=Editorial+Demo';"
+                />
+              </div>
+              <div class="demo-body">
+                <div class="demo-meta">
+                  <span class="demo-tag">Editorial Portrait</span>
+                  <span style="font-size:0.8rem;color:var(--text-muted);">Copy-ready sample</span>
+                </div>
+                <div class="demo-prompt-box" id="samplePromptText">Editorial lifestyle portrait of a confident woman holding a leather notebook and ceramic coffee cup inside a sunlit modern library, soft natural window lighting, shallow depth of field, warm skin tones, crisp 85mm lens bokeh, photorealistic, high detail, magazine aesthetic.</div>
+                <div class="demo-actions">
+                  <button type="button" class="btn btn-primary" id="copySampleBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>Copy Prompt</span>
+                  </button>
+                  <a href="signup.html" class="btn btn-ghost">Unlock full library</a>
+                </div>
+                <div class="quick-launch">
+                  <span class="quick-launch-label">Open in:</span>
+                  <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="launch-pill">ChatGPT</a>
+                  <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="launch-pill">Gemini</a>
+                  <a href="https://leonardo.ai/" target="_blank" rel="noopener noreferrer" class="launch-pill">Leonardo</a>
+                  <a href="https://www.midjourney.com/" target="_blank" rel="noopener noreferrer" class="launch-pill">Midjourney</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATEGORIES BENTO GRID -->
+      <section id="categories" class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Categories</span>
+            <h2 class="section-title">Start with a category</h2>
+            <p class="section-subtitle">Every prompt comes with an example image, so you can see what to expect before you copy it.</p>
+          </div>
+          <div class="category-grid">
+            <a href="signup.html" class="category-card">
+              <img src="images/category-male.jpg" alt="AI portrait of a man in a blue sweater and cap on a shopping street" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://placehold.co/360x480/0f172a/00d2ff?text=Male';" />
+              <div class="category-card-body">
+                <div class="category-card-title">Male <span>&#8599;</span></div>
+                <div class="category-card-desc">Cafe, street and studio looks</div>
+              </div>
+            </a>
+            <a href="signup.html" class="category-card">
+              <img src="images/category-female.jpg" alt="AI portrait of a woman in a cream sweater sitting in an armchair" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://placehold.co/360x480/13192b/8a2be2?text=Female';" />
+              <div class="category-card-body">
+                <div class="category-card-title">Female <span>&#8599;</span></div>
+                <div class="category-card-desc">Lifestyle and editorial portraits</div>
+              </div>
+            </a>
+            <a href="signup.html" class="category-card">
+              <img src="images/category-kids.jpg" alt="AI image of four children running across a sunny park" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://placehold.co/360x480/0f172a/00d2ff?text=Kids';" />
+              <div class="category-card-body">
+                <div class="category-card-title">Kids <span>&#8599;</span></div>
+                <div class="category-card-desc">Playful outdoor scenes</div>
+              </div>
+            </a>
+            <a href="signup.html" class="category-card">
+              <img src="images/category-couple.jpg" alt="AI portrait of a couple in white wedding outfits holding a bouquet" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://placehold.co/360x480/13192b/8a2be2?text=Couples';" />
+              <div class="category-card-body">
+                <div class="category-card-title">Couples <span>&#8599;</span></div>
+                <div class="category-card-desc">Wedding and pair portraits</div>
+              </div>
+            </a>
+            <a href="signup.html" class="category-card">
+              <img src="images/category-flyer.jpg" alt="AI-designed birthday flyer with a man in a maroon jacket and red roses" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://placehold.co/600x360/0f172a/00d2ff?text=Flyers';" />
+              <div class="category-card-body">
+                <div class="category-card-title">Flyers <span>&#8599;</span></div>
+                <div class="category-card-desc">Birthday and event posters</div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section id="how" class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Workflow</span>
+            <h2 class="section-title">How it works</h2>
+            <p class="section-subtitle">IKLens gives you the prompt. Your AI tool makes the image.</p>
+          </div>
+          <div class="workflow-grid">
+            <div class="workflow-card">
+              <div class="workflow-step" aria-hidden="true">01</div>
+              <h3 class="workflow-title">Pick a prompt</h3>
+              <p class="workflow-desc">Browse by category and choose a prompt whose example result looks like what you want.</p>
+            </div>
+            <div class="workflow-card">
+              <div class="workflow-step" aria-hidden="true">02</div>
+              <h3 class="workflow-title">Copy it</h3>
+              <p class="workflow-desc">Reveal the full prompt and copy it in one tap. Save favorites to find them again.</p>
+            </div>
+            <div class="workflow-card">
+              <div class="workflow-step" aria-hidden="true">03</div>
+              <h3 class="workflow-title">Paste it into your AI tool</h3>
+              <p class="workflow-desc">Open ChatGPT, Gemini or another tool straight from IKLens. Your prompt is already copied, so just paste.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">FAQ</span>
+            <h2 class="section-title">Common questions</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>
+                <span>Does IKLens generate the images?</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </summary>
+              <p>No. IKLens gives you the prompt. You paste it into an AI image tool such as ChatGPT or Gemini, and that tool creates the image.</p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                <span>Which AI tools can I use the prompts with?</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </summary>
+              <p>You can open ChatGPT, Gemini, Leonardo, Claude, Midjourney and Playground from IKLens. The prompt is text, so it also works in other tools that accept one.</p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                <span>Do I need an account?</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </summary>
+              <p>Yes. You sign up to browse and copy prompts, save favorites, and submit prompts of your own.</p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                <span>Who owns the images I create?</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </summary>
+              <p>You do. IKLens doesn't claim ownership of what you create. Check the terms of the AI tool you use as well.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL CTA -->
+      <section class="section">
+        <div class="container">
+          <div class="cta-banner">
+            <h2 class="cta-title">Find your next prompt</h2>
+            <p class="cta-desc">Browse portrait, couple, kids and flyer prompts, copy one, and try it in your favorite AI tool.</p>
+            <a href="signup.html" class="btn btn-primary">Browse prompts</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="container footer-container">
+        <a href="index.html" class="brand">
+          <img
+            src="images/IKLens - AI Image prompting platform.png"
+            alt=""
+            class="brand-logo"
+            width="32"
+            height="32"
+            onerror="this.onerror=null;this.src='https://placehold.co/64x64/0b1220/00d2ff?text=IK';"
+          />
+          <span>IKLens</span>
+        </a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="pages/about.html">About</a>
+          <a href="pages/privacy.html">Privacy</a>
+          <a href="pages/terms.html">Terms</a>
+          <a href="pages/cookies.html">Cookies</a>
+          <a href="pages/refunds.html">Refunds</a>
+          <a href="pages/contact.html">Contact</a>
+        </nav>
+        <p class="footer-text">&copy; 2026 IKLens. All rights reserved.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Confirmation -->
+  <div id="toastNotice" class="toast-notice" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00d2ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastText">Prompt copied to clipboard!</span>
+  </div>
+
+  <script>
+    (function () {
+      const navbar = document.getElementById("navbar");
+      if (navbar) {
+        const update = () => navbar.classList.toggle("scrolled", window.scrollY > 20);
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+      }
+
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+      if (mobileMenuBtn && mobileDrawer) {
+        const closeDrawer = () => {
+          mobileDrawer.classList.remove("open");
+          mobileMenuBtn.setAttribute("aria-expanded", "false");
+        };
+        mobileMenuBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isOpen = mobileDrawer.classList.toggle("open");
+          mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+        mobileDrawer.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", closeDrawer);
+        });
+        document.addEventListener("click", (e) => {
+          if (mobileDrawer.classList.contains("open") && navbar && !navbar.contains(e.target)) {
+            closeDrawer();
+          }
+        });
+      }
+
+      const toastNotice = document.getElementById("toastNotice");
+      const toastText = document.getElementById("toastText");
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastNotice || !toastText) return;
+        toastText.textContent = msg;
+        toastNotice.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastNotice.classList.remove("show"), 2600);
+      }
+
+      const copyBtn = document.getElementById("copySampleBtn");
+      const promptEl = document.getElementById("samplePromptText");
+      if (copyBtn && promptEl) {
+        copyBtn.addEventListener("click", async () => {
+          const text = promptEl.textContent.trim();
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+            } else {
+              throw new Error("Clipboard API unavailable");
+            }
+            showToast("Prompt copied! Ready to paste.");
+          } catch (_) {
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            temp.setAttribute("readonly", "");
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+              document.execCommand("copy");
+              showToast("Prompt copied! Ready to paste.");
+            } catch (__) {
+              showToast("Select the text above to copy.");
+            } finally {
+              document.body.removeChild(temp);
+            }
+          }
+        });
+      }
+    })();
+  </script>
+
+  <script type="module">
+    import { auth } from "./js/firebase-config.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.log("Service Worker registration failed: ", err);
+        });
+      });
+    }
+
+    const SPLASH_CAP_MS = 600;
+    let redirected = false;
+
+    function goDashboard() {
+      if (redirected) return;
+      redirected = true;
+      window.location.replace("dashboard.html");
+    }
+
+    const capTimer = setTimeout(() => {
+      clearTimeout(capTimer);
+    }, SPLASH_CAP_MS);
+
+    onAuthStateChanged(auth, (user) => {
+      clearTimeout(capTimer);
+      if (user) goDashboard();
+    }, (error) => {
+      clearTimeout(capTimer);
+      console.warn("[IKLens index] Auth check failed:", error);
+    });
+  </script>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
+```[cite: 5]

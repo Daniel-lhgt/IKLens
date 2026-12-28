@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+.netlify/
+serviceAccountKey.json
+*-export.json
+Thumbs.db
+.DS_Store

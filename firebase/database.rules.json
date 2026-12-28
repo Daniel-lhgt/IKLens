@@ -1,0 +1,452 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "entitlements": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        "plan": {
+          ".validate": "newData.isString() && (newData.val() === 'free' || newData.val() === 'pro')"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        "profile": {
+          "uid": {
+            ".validate": "newData.val() === $uid"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 254"
+          },
+          "gender": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 20"
+          },
+          "preferredStyle": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 40"
+          },
+          "preferredStyles": {
+            "$i": {
+              ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 40"
+            }
+          },
+          "photoURL": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "submissionConsent": {
+            ".validate": "newData.isBoolean()"
+          },
+          "followedCategories": {
+            "$cat": {
+              ".validate": "$cat.matches(/^[a-zA-Z0-9_-]{1,30}$/) && newData.isBoolean()"
+            }
+          },
+          "termsVersion": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "termsAcceptedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "blocked": {
+          ".validate": "newData.isBoolean() && root.child('admins').child(auth.uid).val() === true"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "templates": {
+      ".read": true,
+      ".indexOn": [
+        "createdAt",
+        "copyCount",
+        "favCount",
+        "category",
+        "authorUid"
+      ],
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$templateId": {
+        ".validate": "newData.hasChildren(['name', 'category', 'prompt', 'image', 'createdAt'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+        },
+        "category": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9_ -]{1,40}$/)"
+        },
+        "prompt": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10000"
+        },
+        "image": {
+          ".validate": "newData.isString() && newData.val().length <= 500 && newData.val().matches(/^https:\\/\\/res\\.cloudinary\\.com\\/ejuli8vw\\/image\\/upload\\/.+/)"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "authorName": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+        },
+        "authorUid": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 128"
+        },
+        "sourceSubmission": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 128"
+        },
+        "favCount": {
+          ".write": "auth != null && newData.isNumber() && ((newData.val() === (data.exists() ? data.val() : 0) + 1 && !root.child('favorites').child(auth.uid).child($templateId).exists() && newData.parent().parent().parent().child('favorites').child(auth.uid).child($templateId).exists()) || (data.exists() && data.val() >= 1 && newData.val() === data.val() - 1 && root.child('favorites').child(auth.uid).child($templateId).exists() && !newData.parent().parent().parent().child('favorites').child(auth.uid).child($templateId).exists()))",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "copyCount": {
+          ".write": "auth != null && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1 && !root.child('copies').child($templateId).child(auth.uid).exists() && newData.parent().parent().parent().child('copies').child($templateId).child(auth.uid).exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "copies": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$templateId": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('templates').child($templateId).exists() && (root.child('app_config').child('enforce_verification').val() !== true || auth.token.email_verified === true || root.child('verified_exempt').child(auth.uid).val() === true)",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "favorites": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$templateId": {
+          ".validate": "newData.val() === true && root.child('templates').child($templateId).exists()",
+          ".write": "auth != null && auth.uid === $uid && (root.child('app_config').child('enforce_verification').val() !== true || auth.token.email_verified === true || root.child('verified_exempt').child(auth.uid).val() === true) && ((!data.exists() && newData.exists() && newData.parent().parent().parent().child('templates').child($templateId).child('favCount').val() === (root.child('templates').child($templateId).child('favCount').val() === null ? 0 : root.child('templates').child($templateId).child('favCount').val()) + 1) || (data.exists() && !newData.exists() && (!root.child('templates').child($templateId).exists() || root.child('templates').child($templateId).child('favCount').val() === null || root.child('templates').child($templateId).child('favCount').val() < 1 || newData.parent().parent().parent().child('templates').child($templateId).child('favCount').val() === root.child('templates').child($templateId).child('favCount').val() - 1)))"
+        }
+      }
+    },
+    "submission_limits": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && ((auth.uid === $uid && newData.exists() && (root.child('app_config').child('enforce_verification').val() !== true || auth.token.email_verified === true || root.child('verified_exempt').child(auth.uid).val() === true)) || root.child('admins').child(auth.uid).val() === true)",
+        ".validate": "newData.hasChildren(['day','count','last']) && newData.child('last').val() !== data.child('last').val() && newData.child('day').val() * 86400000 <= now && now < (newData.child('day').val() + 1) * 86400000 && newData.child('count').val() === (data.child('day').val() === newData.child('day').val() ? data.child('count').val() : 0) + 1 && newData.child('count').val() <= (root.child('entitlements').child($uid).child('plan').val() === 'pro' ? 10 : 5)",
+        "day": {
+          ".validate": "newData.isNumber() && newData.val() * 86400000 <= now && now < (newData.val() + 1) * 86400000"
+        },
+        "count": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() === ((data.parent().child('day').val() === newData.parent().child('day').val()) ? data.val() : 0) + 1 && newData.val() <= (root.child('entitlements').child($uid).child('plan').val() === 'pro' ? 10 : 5)"
+        },
+        "last": {
+          ".validate": "newData.isString() && newData.val() !== data.val()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "submissions": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".indexOn": [
+        "status",
+        "createdAt",
+        "uid"
+      ],
+      "$subId": {
+        ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && $subId === newData.parent().parent().child('submission_limits').child(auth.uid).child('last').val() && $subId !== root.child('submission_limits').child(auth.uid).child('last').val() && (root.child('app_config').child('enforce_verification').val() !== true || auth.token.email_verified === true || root.child('verified_exempt').child(auth.uid).val() === true)",
+        ".validate": "newData.hasChildren(['uid', 'title', 'category', 'prompt', 'image', 'status', 'createdAt'])",
+        "uid": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "authorName": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 120"
+        },
+        "category": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9_ -]{1,40}$/)"
+        },
+        "prompt": {
+          ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 10000"
+        },
+        "image": {
+          ".validate": "newData.isString() && newData.val().length <= 500 && newData.val().matches(/^https:\\/\\/res\\.cloudinary\\.com\\/ejuli8vw\\/image\\/upload\\/.+/)"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'pending' || ((root.child('admins').child(auth.uid).val() === true) && (newData.val() === 'approved' || newData.val() === 'rejected')))"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "reviewedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "reviewedBy": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 128"
+        },
+        "templateId": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 128"
+        },
+        "licenseConfirmed": {
+          ".validate": "newData.val() === true"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "user_submissions": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        "$subId": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && newData.parent().parent().parent().child('submissions').child($subId).child('uid').val() === auth.uid && (root.child('app_config').child('enforce_verification').val() !== true || auth.token.email_verified === true || root.child('verified_exempt').child(auth.uid).val() === true)",
+          ".validate": "newData.hasChildren(['title', 'category', 'image', 'status', 'createdAt'])",
+          "title": {
+            ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 120"
+          },
+          "category": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9_ -]{1,40}$/)"
+          },
+          "image": {
+            ".validate": "newData.isString() && newData.val().length <= 500 && newData.val().matches(/^https:\\/\\/res\\.cloudinary\\.com\\/ejuli8vw\\/image\\/upload\\/.+/)"
+          },
+          "status": {
+            ".validate": "newData.isString() && (newData.val() === 'pending' || ((root.child('admins').child(auth.uid).val() === true) && (newData.val() === 'approved' || newData.val() === 'rejected')))"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "feedback": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$pushId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid && newData.parent().parent().child('feedback_limits').child(auth.uid).child('last').val() === $pushId && root.child('feedback_limits').child(auth.uid).child('last').val() !== $pushId && (root.child('app_config').child('enforce_verification').val() !== true || auth.token.email_verified === true || root.child('verified_exempt').child(auth.uid).val() === true)) || root.child('admins').child(auth.uid).val() === true)",
+        ".validate": "newData.hasChildren(['userId', 'type', 'message'])",
+        "userId": {
+          ".validate": "newData.isString() && newData.val() === auth.uid"
+        },
+        "type": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 2000"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 254"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      ".indexOn": [
+        "userId"
+      ]
+    },
+    "notifications": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$notifId": {
+          ".validate": "newData.hasChildren(['title', 'message', 'read', 'createdAt'])",
+          "title": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+          },
+          "message": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 600"
+          },
+          "read": {
+            ".write": "auth != null && auth.uid === $uid && data.exists() && newData.isBoolean()",
+            ".validate": "newData.isBoolean()"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "icon": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 16"
+          },
+          "type": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 40"
+          },
+          "route": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 40"
+          },
+          "targetId": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 128"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "app_config": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "latest_version": {
+        ".read": true
+      }
+    },
+    "verified_exempt": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.val() === true"
+      }
+    },
+    "collections": {
+      "$cid": {
+        ".read": "data.child('public').val() === true || (auth != null && (data.child('ownerUid').val() === auth.uid || root.child('admins').child(auth.uid).val() === true))",
+        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid && newData.parent().parent().child('collection_limits').child(auth.uid).child('last').val() === $cid && root.child('collection_limits').child(auth.uid).child('last').val() !== $cid && (root.child('app_config').child('enforce_verification').val() !== true || auth.token.email_verified === true || root.child('verified_exempt').child(auth.uid).val() === true)) || (data.exists() && data.child('ownerUid').val() === auth.uid) || root.child('admins').child(auth.uid).val() === true)",
+        ".validate": "newData.hasChildren(['ownerUid', 'name', 'createdAt', 'updatedAt', 'public'])",
+        "ownerUid": {
+          ".validate": "newData.isString() && (data.exists() ? newData.val() === data.val() : newData.val() === auth.uid)"
+        },
+        "ownerName": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+        },
+        "description": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 200"
+        },
+        "public": {
+          ".validate": "newData.isBoolean()"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "items": {
+          "$tid": {
+            ".validate": "newData.val() === true && root.child('templates').child($tid).exists()"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "user_collections": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$cid": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.parent().parent().parent().child('collections').child($cid).child('ownerUid').val() === auth.uid)",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "announcements": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".indexOn": [
+        "createdAt"
+      ],
+      "$id": {
+        ".validate": "newData.hasChildren(['title','message','image','createdAt'])",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+        },
+        "image": {
+          ".validate": "newData.isString() && newData.val().length <= 500 && newData.val().matches(/^https:\\/\\/res\\.cloudinary\\.com\\/ejuli8vw\\/image\\/upload\\/.+/)"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "expiresAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "feedback_limits": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['day','count','last']) && newData.child('last').val() !== data.child('last').val() && newData.child('day').val() * 86400000 <= now && now < (newData.child('day').val() + 1) * 86400000 && newData.child('count').val() === (data.child('day').val() === newData.child('day').val() ? data.child('count').val() : 0) + 1 && newData.child('count').val() <= 5"
+      }
+    },
+    "broadcasts": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".indexOn": [
+        "createdAt"
+      ]
+    },
+    "collection_limits": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['day','count','last']) && newData.child('last').val() !== data.child('last').val() && newData.child('day').val() * 86400000 <= now && now < (newData.child('day').val() + 1) * 86400000 && newData.child('count').val() === (data.child('day').val() === newData.child('day').val() ? data.child('count').val() : 0) + 1 && newData.child('count').val() <= 5"
+      }
+    },
+    "admin_change_logs": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "app_errors": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "audit_logs": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "blocked_users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "trash": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    }
+  }
+}

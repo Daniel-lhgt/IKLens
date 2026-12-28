@@ -1,0 +1,11 @@
+# Only tells Netlify where the serverless functions live. Your build/publish settings stay as they are.
+[functions]
+  directory = "netlify/functions"
+
+# Prevent source-map files from being served. Normal JavaScript remains
+# browser-visible because the page must download it to execute.
+[[redirects]]
+  from = "/*.map"
+  to = "/404.html"
+  status = 404
+  force = true

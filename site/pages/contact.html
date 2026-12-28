@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090e" />
+  <title>Contact IKLens</title>
+  <meta name="description" content="Questions, feedback or a problem? Send IKLens a message and we'll reply by email." />
+  <link rel="canonical" href="https://iklens.netlify.app/pages/contact.html" />
+  <link rel="icon" type="image/png" href="IKLens - AI Image prompting platform.png" />
+  <style>
+    :root { color-scheme: dark; --bg:#07090e; --s:rgba(15,19,28,.86); --b:rgba(255,255,255,.08); --t:#f3f5f9; --t2:#94a3b8; --c:#00d2ff; --g:linear-gradient(135deg,#8a2be2,#00d2ff); }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100dvh;background:radial-gradient(ellipse 75% 40% at 50% -6%,rgba(0,210,255,.14),transparent 62%),radial-gradient(ellipse 60% 38% at 92% 14%,rgba(138,43,226,.16),transparent 64%),var(--bg);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+    .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);background:rgba(7,9,14,.78);border-bottom:1px solid var(--b)}
+    .topbar-inner{max-width:740px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px}
+    .top-left{display:flex;align-items:center;gap:12px}
+    .back-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--b);background:var(--s);color:var(--t);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+    .back-btn svg{width:18px;height:18px}
+    .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--t);font-weight:800;font-size:1.05rem}
+    .brand img{width:28px;height:28px;border-radius:8px;object-fit:contain}
+    .nav-links{display:flex;gap:6px;flex-wrap:wrap}
+    .nav-links a{text-decoration:none;color:var(--t2);font-size:.84rem;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid transparent}
+    .nav-links a.active,.nav-links a:hover{color:var(--t);border-color:rgba(0,210,255,.32);background:rgba(0,210,255,.09)}
+    .wrap{max-width:740px;margin:0 auto;padding:28px 20px 64px}
+    .eyebrow{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--c);background:rgba(0,210,255,.11);border:1px solid rgba(0,210,255,.26);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+    h1{font-size:clamp(1.7rem,4vw,2.25rem);font-weight:800;letter-spacing:-.025em}
+    .lead{color:var(--t2);line-height:1.65;margin:8px 0 20px;font-size:.96rem}
+    .lead a{color:var(--c);text-decoration:none;font-weight:600}
+    .copy-mail{border:1px solid var(--b);background:rgba(255,255,255,.04);color:var(--t);font:inherit;font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;margin-left:6px}
+    .card{background:radial-gradient(circle at 100% 0%,rgba(0,210,255,.08),transparent 48%),var(--s);border:1px solid var(--b);border-radius:22px;padding:28px 24px;box-shadow:0 16px 36px rgba(0,0,0,.32)}
+    .field{margin-bottom:18px}
+    .label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .field label{font-size:.88rem;font-weight:600;color:var(--t)}
+    .count{font-size:.76rem;color:var(--t2)}
+    .field input,.field select,.field textarea{width:100%;background:rgba(9,13,22,.82);color:var(--t);border:1px solid var(--b);border-radius:14px;padding:12px 14px;font:inherit;font-size:.96rem;outline:none}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(0,210,255,.5);box-shadow:0 0 0 3px rgba(0,210,255,.12)}
+    .field textarea{min-height:145px;resize:vertical;line-height:1.55}
+    .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+    .send-btn{width:100%;min-height:48px;border:0;border-radius:999px;cursor:pointer;font:inherit;font-size:.98rem;font-weight:700;background:var(--g);color:#fff;box-shadow:0 8px 24px rgba(0,210,255,.2),0 4px 16px rgba(138,43,226,.34)}
+    .send-btn:disabled{opacity:.55;cursor:not-allowed}
+    .form-status{margin-top:14px;font-size:.92rem;line-height:1.5;min-height:1.4em;color:var(--t2)}
+    .form-status.ok{color:#4ade80}.form-status.err{color:#f87171}.form-status a{color:var(--c)}
+    :focus-visible{outline:2px solid var(--c);outline-offset:2px}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-left">
+        <button type="button" class="back-btn" id="back-btn" aria-label="Go back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <a class="brand" href="../index.html"><img src="IKLens - AI Image prompting platform.png" alt="" />IKLens</a>
+      </div>
+      <nav class="nav-links" aria-label="Info pages">
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a class="active" href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="eyebrow">Support</span>
+    <h1>Contact us</h1>
+    <p class="lead">
+      Questions, feedback, or something not working? Send us a message and we'll reply by email.
+      <a href="mailto:iklens.support@gmail.com">iklens.support@gmail.com</a>
+      <button type="button" class="copy-mail" id="copy-mail">Copy email</button>
+    </p>
+
+    <div class="card">
+      <form name="contact" method="POST" action="/pages/contact.html" data-netlify="true" netlify-honeypot="bot-field" id="contact-form">
+        <input type="hidden" name="form-name" value="contact" />
+        <input type="hidden" name="subject" id="subject" value="IKLens contact message" />
+        <p class="hp" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+
+        <div class="field">
+          <div class="label-row"><label for="c-name">Your name</label></div>
+          <input id="c-name" name="name" type="text" autocomplete="name" required maxlength="80" />
+        </div>
+        <div class="field">
+          <div class="label-row"><label for="c-email">Your email</label></div>
+          <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="120" />
+        </div>
+        <div class="field">
+          <div class="label-row"><label for="c-topic">What is this about?</label></div>
+          <select id="c-topic" name="topic">
+            <option>Question</option>
+            <option>Feedback or idea</option>
+            <option>Report a problem</option>
+            <option>Privacy or account data request</option>
+            <option>Something else</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="c-message">Message</label>
+            <span class="count" id="msg-count">0/2000</span>
+          </div>
+          <textarea id="c-message" name="message" required minlength="10" maxlength="2000"></textarea>
+        </div>
+
+        <button type="submit" class="send-btn" id="send-btn">Send message</button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById("contact-form");
+      const btn = document.getElementById("send-btn");
+      const status = document.getElementById("form-status");
+      const subject = document.getElementById("subject");
+      const topic = document.getElementById("c-topic");
+      const msg = document.getElementById("c-message");
+      const count = document.getElementById("msg-count");
+
+      document.getElementById("back-btn").addEventListener("click", () => {
+        if (history.length > 1) history.back(); else location.href = "../index.html";
+      });
+
+      document.getElementById("copy-mail").addEventListener("click", async function () {
+        try {
+          await navigator.clipboard.writeText("iklens.support@gmail.com");
+          this.textContent = "Copied";
+          setTimeout(() => { this.textContent = "Copy email"; }, 1800);
+        } catch {}
+      });
+
+      msg.addEventListener("input", () => { count.textContent = `${msg.value.length}/2000`; });
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        subject.value = "IKLens contact: " + topic.value;
+        btn.disabled = true;
+        status.className = "form-status";
+        status.textContent = "Sending…";
+
+        fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams(new FormData(form)).toString()
+        }).then((res) => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          form.reset();
+          count.textContent = "0/2000";
+          status.className = "form-status ok";
+          status.textContent = "Thanks! Your message was sent. We'll reply to the email you gave us.";
+        }).catch(() => {
+          status.className = "form-status err";
+          status.innerHTML = 'Sorry, that didn\u2019t go through. Please email us at <a href="mailto:iklens.support@gmail.com">iklens.support@gmail.com</a>.';
+        }).finally(() => { btn.disabled = false; });
+      });
+    })();
+  </script>
+</body>
+</html>

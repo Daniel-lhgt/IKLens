@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html style="visibility:hidden" lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090e" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — IKLens</title>
+  <link rel="icon" type="image/png" href="../images/IKLens - AI Image prompting platform.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+  <link rel="stylesheet" href="home.css" />
+</head>
+<body>
+  <div class="admin-aura" aria-hidden="true"></div>
+
+  <!-- TOPBAR -->
+  <header class="admin-topbar">
+    <div class="topbar-left">
+      <a class="brand" href="../dashboard.html">
+        <img src="../images/IKLens - AI Image prompting platform.png" alt="IKLens" class="brand-logo" />
+        <div class="brand-meta">
+          <span class="brand-title">IKLens Admin</span>
+          <span class="brand-sub">Control Studio</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="global-search-wrap">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input
+        type="search"
+        id="globalSearchInput"
+        class="global-search"
+        placeholder="Search users, templates, errors, logs…"
+        aria-label="Global admin search"
+        autocomplete="off"
+      />
+      <button type="button" class="search-clear-btn" id="clearSearchBtn" aria-label="Clear search" hidden>
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="btn-pill btn-cyan" href="../dashboard.html">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        <span>Dashboard</span>
+      </a>
+      <button type="button" class="btn-pill btn-ghost" id="signOutBtn">
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+        <span>Sign Out</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- VIEW-AS-USER BANNER (shown when inspecting a user workspace) -->
+  <div class="impersonate-banner" id="impersonateBanner" hidden>
+    <div class="impersonate-info">
+      <i class="fa-solid fa-eye" aria-hidden="true"></i>
+      <span>Viewing as <strong id="impersonateName">User</strong> (<code id="impersonateUid"></code>)</span>
+    </div>
+    <button type="button" class="btn-sm primary" id="exitImpersonateBtn">Exit User View</button>
+  </div>
+
+  <!-- MOBILE VIEW STRIP (ensures every view is reachable on small screens) -->
+  <div class="mobile-view-strip" id="mobileViewStrip" role="tablist" aria-label="All admin views">
+    <button type="button" class="strip-pill active" data-view="templates">Templates</button>
+    <button type="button" class="strip-pill" data-view="enhancer">Enhancer</button>
+    <button type="button" class="strip-pill" data-view="approvals">Approvals</button>
+    <button type="button" class="strip-pill" data-view="feedback">Feedback</button>
+    <button type="button" class="strip-pill" data-view="users">Users</button>
+    <button type="button" class="strip-pill" data-view="features">Features</button>
+    <button type="button" class="strip-pill" data-view="errors">Errors</button>
+    <button type="button" class="strip-pill" data-view="changes">Change Log</button>
+    <button type="button" class="strip-pill" data-view="audit">Audit Log</button>
+    <button type="button" class="strip-pill" data-view="trash">Trash</button>
+    <button type="button" class="strip-pill" data-view="user-view" hidden>User View</button>
+  </div>
+
+  <!-- WORKSPACE SHELL -->
+  <div class="admin-shell">
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+      <div class="nav-group-label">Content</div>
+      <button type="button" class="side-link active" data-view="templates">
+        <i class="fa-solid fa-images"></i><span>Templates</span>
+      </button>
+      <button type="button" class="side-link" data-view="enhancer">
+        <i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Enhancer</span>
+        <span class="pill-badge" id="enhancerBadgeSide" hidden>0</span>
+      </button>
+      <button type="button" class="side-link" data-view="approvals">
+        <i class="fa-solid fa-inbox"></i><span>Approvals</span>
+        <span class="pill-badge" id="approvalsBadgeSide" hidden>0</span>
+      </button>
+      <button type="button" class="side-link" data-view="feedback">
+        <i class="fa-solid fa-comment-dots"></i><span>Feedback</span>
+      </button>
+
+      <div class="nav-group-label">Accounts &amp; Ops</div>
+      <button type="button" class="side-link" data-view="users">
+        <i class="fa-solid fa-users"></i><span>Users</span>
+      </button>
+      <button type="button" class="side-link" data-view="features">
+        <i class="fa-solid fa-toggle-on"></i><span>Feature Toggles</span>
+      </button>
+      <button type="button" class="side-link" data-view="errors">
+        <i class="fa-solid fa-triangle-exclamation"></i><span>Errors</span>
+        <span class="pill-badge warn" id="errorsBadgeSide" hidden>0</span>
+      </button>
+
+      <div class="nav-group-label">Governance</div>
+      <button type="button" class="side-link" data-view="changes">
+        <i class="fa-solid fa-clock-rotate-left"></i><span>Change Log</span>
+      </button>
+      <button type="button" class="side-link" data-view="audit">
+        <i class="fa-solid fa-shield-halved"></i><span>Audit Log</span>
+      </button>
+      <button type="button" class="side-link" data-view="trash">
+        <i class="fa-solid fa-trash-can-arrow-up"></i><span>Trash</span>
+      </button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main" id="adminMain">
+      <div class="search-context-bar" id="searchContextBar" hidden>
+        <span id="searchContextText"></span>
+        <button type="button" class="link-btn" id="jumpSearchMatchesBtn">Show matches across views</button>
+      </div>
+
+      <!-- TEMPLATES -->
+      <section class="view-panel active" id="view-templates" data-view="templates">
+        <div class="view-head">
+          <div>
+            <h1>Templates <span class="count-tag" id="templateCount">—</span></h1>
+            <p class="view-sub">Manage gallery prompt templates, media, and broadcast updates.</p>
+          </div>
+          <button type="button" class="btn-primary" id="newTemplateBtn">
+            <i class="fa-solid fa-plus"></i> New Template
+          </button>
+        </div>
+        <div id="templatesWrap">
+          <div class="loading-row"><span class="spinner"></span><span>Loading templates…</span></div>
+        </div>
+      </section>
+
+      <!-- AI ENHANCER -->
+      <section class="view-panel" id="view-enhancer" data-view="enhancer">
+        <div class="view-head">
+          <div>
+            <h1>AI Prompt Enhancer <span class="count-tag" id="enhancerCount">—</span></h1>
+            <p class="view-sub">IPPS v1.0 batch and single-item prompt refinement.</p>
+          </div>
+        </div>
+
+        <div class="glass-card enh-key-card" id="enhKeyCard">
+          <div class="card-head-inline"><i class="fa-solid fa-key"></i><h2>Gemini API Key</h2></div>
+          <div id="enhKeyNotSet">
+            <p class="muted-copy">Stored in admin-only database config for prompt enhancement.</p>
+            <div class="inline-form-row">
+              <input type="password" id="enhKeyInput" class="field-input" placeholder="AIza…" autocomplete="off" spellcheck="false" />
+              <button type="button" class="btn-primary" id="enhKeySaveBtn"><i class="fa-solid fa-floppy-disk"></i> Save key</button>
+            </div>
+            <p class="tiny-note">Get keys at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></p>
+          </div>
+          <div id="enhKeySet" hidden>
+            <div class="status-inline"><i class="fa-solid fa-circle-check ok"></i><span id="enhKeySetLabel">Key is set</span></div>
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" id="enhKeyReplaceBtn">Replace</button>
+              <button type="button" class="btn-danger-outline" id="enhKeyDeleteBtn"><i class="fa-solid fa-trash"></i> Delete key</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="glass-card stat-card"><div class="stat-val" id="enhStatTotal">0</div><div class="stat-lbl">Total templates</div></div>
+          <div class="glass-card stat-card"><div class="stat-val" id="enhStatEnhanced">0</div><div class="stat-lbl">Enhanced</div></div>
+          <div class="glass-card stat-card"><div class="stat-val" id="enhStatPending">0</div><div class="stat-lbl">Awaiting review</div></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="enhAllBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> Enhance all</button>
+          <button type="button" class="btn-ghost" id="enhCatBtn"><i class="fa-solid fa-layer-group"></i> By category</button>
+          <button type="button" class="btn-ghost" id="enhPickBtn"><i class="fa-solid fa-hand-pointer"></i> Pick one</button>
+        </div>
+
+        <div class="glass-card enh-progress" id="enhProgress" hidden>
+          <div class="progress-meta">
+            <span id="enhProgressLabel">Enhancing…</span>
+            <span id="enhProgressCount">0 / 0</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="enhProgressBar"></div></div>
+          <button type="button" class="btn-ghost btn-compact" id="enhCancelBtn">Stop</button>
+        </div>
+
+        <div class="view-head sub-head">
+          <h2>Review Queue <span class="count-tag" id="reviewCount"></span></h2>
+        </div>
+        <div id="reviewWrap"></div>
+      </section>
+
+      <!-- APPROVALS -->
+      <section class="view-panel" id="view-approvals" data-view="approvals">
+        <div class="view-head">
+          <div>
+            <h1>Approvals <span class="count-tag" id="submissionCount">—</span></h1>
+            <p class="view-sub">Review, edit, publish, or reject community prompt submissions.</p>
+          </div>
+        </div>
+        <div class="filter-row" id="submissionFilters">
+          <button type="button" class="filter-chip active" data-filter="pending">Pending</button>
+          <button type="button" class="filter-chip" data-filter="approved">Approved</button>
+          <button type="button" class="filter-chip" data-filter="rejected">Rejected</button>
+          <button type="button" class="filter-chip" data-filter="all">All</button>
+        </div>
+        <div id="submissionsWrap"></div>
+      </section>
+
+      <!-- FEEDBACK -->
+      <section class="view-panel" id="view-feedback" data-view="feedback">
+        <div class="view-head">
+          <div>
+            <h1>Feedback <span class="count-tag" id="feedbackCount">—</span></h1>
+            <p class="view-sub">Triage user bug reports, ideas, and support notes.</p>
+          </div>
+        </div>
+        <div id="feedbackWrap"></div>
+      </section>
+
+      <!-- USERS -->
+      <section class="view-panel" id="view-users" data-view="users">
+        <div class="view-head">
+          <div>
+            <h1>Users <span class="count-tag" id="userCount">—</span></h1>
+            <p class="view-sub">Directory with sign-up date, last login, plan, real view workspace, reset link, and block actions.</p>
+          </div>
+        </div>
+
+        <!-- Announcement composer -->
+        <div class="glass-card announce-card">
+          <div class="card-head-inline"><i class="fa-solid fa-bullhorn"></i><h2>Send Announcement</h2></div>
+          <form id="announceForm" class="stack-form">
+            <div class="field-group">
+              <label class="field-label" for="annTitle">Title</label>
+              <input type="text" id="annTitle" class="field-input" maxlength="80" placeholder="e.g. Seasonal gallery update" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="annMessage">Message</label>
+              <textarea id="annMessage" class="field-textarea compact" maxlength="500" placeholder="Write the announcement…" required></textarea>
+            </div>
+            <div class="two-col">
+              <div class="field-group">
+                <label class="field-label" for="annType">Type</label>
+                <select id="annType" class="field-select">
+                  <option value="system">System</option>
+                  <option value="announcement">Announcement</option>
+                  <option value="alert">Alert</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="annIcon">Icon (emoji)</label>
+                <input type="text" id="annIcon" class="field-input" maxlength="4" placeholder="📢" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Recipients</label>
+              <div class="seg-row">
+                <button type="button" class="seg-btn active" data-mode="all"><i class="fa-solid fa-users"></i> All Users</button>
+                <button type="button" class="seg-btn" data-mode="specific"><i class="fa-solid fa-user-check"></i> Specific Users</button>
+              </div>
+              <div class="recipient-panel" id="recipientPanel" hidden>
+                <div class="recipient-search-row">
+                  <input type="search" id="recipientSearch" class="field-input" placeholder="Filter recipients by name or email…" />
+                </div>
+                <div class="recipient-toolbar">
+                  <span id="recipientCount">0 selected</span>
+                  <div class="recipient-actions">
+                    <button type="button" id="recipientSelectAll">Select all</button>
+                    <button type="button" id="recipientClear">Clear</button>
+                  </div>
+                </div>
+                <div class="recipient-list" id="recipientList"></div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="annSendBtn">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span id="annSendBtnText">Send Notification</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="table-wrap glass-card">
+          <table class="data-table" id="usersTable">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Signed up</th>
+                <th>Last login</th>
+                <th>Plan</th>
+                <th>Status</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTbody">
+              <tr><td colspan="6" class="table-empty">Loading users…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REAL VIEW-AS-USER WORKSPACE -->
+      <section class="view-panel" id="view-user-view" data-view="user-view">
+        <div class="view-head">
+          <div>
+            <h1>User Workspace <span class="count-tag" id="uvPlanBadge">—</span></h1>
+            <p class="view-sub" id="uvSubtitle">Inspecting account profile, submissions, collections, and recent activity.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-ghost" id="uvResetBtn"><i class="fa-solid fa-key"></i> Send Reset Link</button>
+            <button type="button" class="btn-danger-outline" id="uvBlockBtn"><i class="fa-solid fa-ban"></i> Block Account</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="uvStats">
+          <div class="glass-card stat-card"><div class="stat-val" id="uvJoined">—</div><div class="stat-lbl">Signed up</div></div>
+          <div class="glass-card stat-card"><div class="stat-val" id="uvLastLogin">—</div><div class="stat-lbl">Last login</div></div>
+          <div class="glass-card stat-card"><div class="stat-val" id="uvSubmissionsCount">0</div><div class="stat-lbl">Submissions</div></div>
+        </div>
+
+        <div class="two-col">
+          <div class="glass-card panel-box">
+            <h2>Account Details</h2>
+            <dl class="kv-list" id="uvDetails"></dl>
+          </div>
+          <div class="glass-card panel-box">
+            <h2>Recent User Activity</h2>
+            <div id="uvActivityList" class="feed-stack"></div>
+          </div>
+        </div>
+
+        <div class="glass-card panel-box" style="margin-top:16px;">
+          <h2>User Submissions</h2>
+          <div id="uvSubmissionsList" class="feed-stack"></div>
+        </div>
+      </section>
+
+      <!-- FEATURE TOGGLES (LIVE DASHBOARD EFFECT) -->
+      <section class="view-panel" id="view-features" data-view="features">
+        <div class="view-head">
+          <div>
+            <h1>Feature Toggles</h1>
+            <p class="view-sub">Synced live to <code>app_config/features</code> so dashboard visitors see changes immediately.</p>
+          </div>
+          <button type="button" class="btn-primary" id="saveFeaturesBtn">
+            <i class="fa-solid fa-floppy-disk"></i> Save Toggles
+          </button>
+        </div>
+
+        <div class="toggle-grid">
+          <label class="glass-card toggle-card">
+            <div>
+              <div class="toggle-title"><i class="fa-solid fa-snowflake"></i> Christmas Theme</div>
+              <p class="muted-copy">Enables festive accents, snow/holiday badges, and Christmas framing on the dashboard.</p>
+            </div>
+            <input type="checkbox" id="toggleChristmas" class="switch-input" />
+          </label>
+
+          <label class="glass-card toggle-card">
+            <div>
+              <div class="toggle-title"><i class="fa-solid fa-moon"></i> Ramadan Theme</div>
+              <p class="muted-copy">Enables lantern/crescent gold-emerald palette accents on the dashboard.</p>
+            </div>
+            <input type="checkbox" id="toggleRamadan" class="switch-input" />
+          </label>
+
+          <label class="glass-card toggle-card danger-card">
+            <div>
+              <div class="toggle-title"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance Mode</div>
+              <p class="muted-copy">Gates non-admin dashboard sessions behind a live maintenance screen.</p>
+            </div>
+            <input type="checkbox" id="toggleMaintenance" class="switch-input" />
+          </label>
+        </div>
+
+        <div class="glass-card panel-box" style="margin-top:16px;">
+          <h2>Default Seasonal Collections</h2>
+          <p class="muted-copy">Control the Ramadan and Christmas collections opened by the dashboard banner. The banner route always loads the live load-collection view.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px;">
+            <section class="glass-card panel-box" style="margin:0;">
+              <h2>Ramadan Collection</h2>
+              <div class="field-group">
+                <label class="field-label" for="ramadanCollectionTitle">Collection Title</label>
+                <input type="text" id="ramadanCollectionTitle" class="field-input" maxlength="120" />
+              </div>
+              <div class="field-group" style="margin-top:12px;">
+                <label class="field-label" for="ramadanCollectionDescription">Description</label>
+                <textarea id="ramadanCollectionDescription" class="field-textarea compact" maxlength="300"></textarea>
+              </div>
+              <div class="field-group" style="margin-top:12px;">
+                <label class="field-label" for="ramadanCollectionId">Collection ID</label>
+                <input type="text" id="ramadanCollectionId" class="field-input" maxlength="80" />
+              </div>
+              <div class="field-group" style="margin-top:12px;">
+                <label class="field-label" for="ramadanCollectionImage">Featured Image URL</label>
+                <input type="text" id="ramadanCollectionImage" class="field-input" maxlength="500" />
+              </div>
+              <div class="field-group" style="margin-top:12px;">
+                <label class="field-label" for="ramadanCollectionRedirect">Redirect URL</label>
+                <input type="text" id="ramadanCollectionRedirect" class="field-input" maxlength="500" placeholder="#/load-collection?season=ramadan&collectionKey=starter" />
+              </div>
+              <div class="field-group" style="margin-top:12px;">
+                <label class="field-label">Collection Templates</label>
+                <button type="button" class="btn-ghost" id="ramadanCollectionTemplatesBtn">
+                  <i class="fa-solid fa-list-check"></i> Choose Templates
+                </button>
+                <span class="muted-copy" id="ramadanCollectionTemplatesSummary">0 templates selected</span>
+              </div>
+            </section>
+
+            <section class="glass-card panel-box" style="margin:0;">
+              <h2>Christmas Collection</h2>
+              <div class="field-group">
+                <label class="field-label" for="christmasCollectionTitle">Collection Title</label>
+                <input type="text" id="christmasCollectionTitle" class="field-input" maxlength="120" />
+              </div>
+              <div class="field-group" style="margin-top:12px;">
+                <label class="field-label" for="christmasCollectionDescription">Description</label>
+                <textarea id="christmasCollectionDescription" class="field-textarea compact" maxlength="300"></textarea>
+              </div>
+              <div class="field-group" style="margin-top:12px;">
+                <label class="field-label" for="christmasCollectionId">Collection ID</label>
+                <input type="text" id="christmasCollectionId" class="field-input" maxlength="80" />
+              </div>
+              <div class="field-group" style="margin-top:12px;">
+                <label class="field-label" for="christmasCollectionImage">Featured Image URL</label>
+                <input type="text" id="christmasCollectionImage" class="field-input" maxlength="500" />
+              </div>
+              <div class="field-group" style="margin-top:12px;">
+                <label class="field-label" for="christmasCollectionRedirect">Redirect URL</label>
+                <input type="text" id="christmasCollectionRedirect" class="field-input" maxlength="500" placeholder="#/load-collection?season=christmas&collectionKey=starter" />
+              </div>
+              <div class="field-group" style="margin-top:12px;">
+                <label class="field-label">Collection Templates</label>
+                <button type="button" class="btn-ghost" id="christmasCollectionTemplatesBtn">
+                  <i class="fa-solid fa-list-check"></i> Choose Templates
+                </button>
+                <span class="muted-copy" id="christmasCollectionTemplatesSummary">0 templates selected</span>
+              </div>
+            </section>
+          </div>
+          <button type="button" class="btn-primary" id="saveSeasonalCollectionsBtn" style="margin-top:16px;">
+            <i class="fa-solid fa-floppy-disk"></i> Save Seasonal Collections
+          </button>
+        </div>
+
+        <div class="glass-card panel-box" style="margin-top:16px;">
+          <div class="field-group">
+            <label class="field-label" for="maintenanceMessageInput">Maintenance Notice Message</label>
+            <input type="text" id="maintenanceMessageInput" class="field-input" maxlength="200" placeholder="We're tuning the studio. Back shortly." />
+          </div>
+        </div>
+      </section>
+
+      <!-- ERRORS & WHO HIT THEM -->
+      <section class="view-panel" id="view-errors" data-view="errors">
+        <div class="view-head">
+          <div>
+            <h1>Errors <span class="count-tag" id="errorsCount">—</span></h1>
+            <p class="view-sub">Runtime and database errors reported by users, with per-row and bulk resolution.</p>
+          </div>
+          <button type="button" class="btn-primary" id="resolveAllErrorsBtn">
+            <i class="fa-solid fa-check-double"></i> Resolve All
+          </button>
+        </div>
+        <div class="filter-row" id="errorFilters">
+          <button type="button" class="filter-chip active" data-filter="open">Open</button>
+          <button type="button" class="filter-chip" data-filter="resolved">Resolved</button>
+          <button type="button" class="filter-chip" data-filter="all">All</button>
+        </div>
+        <div id="errorsWrap"></div>
+      </section>
+
+      <!-- CHANGE LOG (ADMIN MUTATIONS) -->
+      <section class="view-panel" id="view-changes" data-view="changes">
+        <div class="view-head">
+          <div>
+            <h1>Change Log <span class="count-tag" id="changesCount">—</span></h1>
+            <p class="view-sub">Chronological record of every admin edit, toggle, block, reset, and publish action.</p>
+          </div>
+        </div>
+        <div id="changesWrap"></div>
+      </section>
+
+      <!-- AUDIT LOG (ADMIN + MAIN-APP USER ACTIONS) -->
+      <section class="view-panel" id="view-audit" data-view="audit">
+        <div class="view-head">
+          <div>
+            <h1>Audit Log <span class="count-tag" id="auditCount">—</span></h1>
+            <p class="view-sub">Unified security and activity trail including main-app user actions.</p>
+          </div>
+        </div>
+        <div id="auditWrap"></div>
+      </section>
+
+      <!-- TRASH / RESTORE -->
+      <section class="view-panel" id="view-trash" data-view="trash">
+        <div class="view-head">
+          <div>
+            <h1>Trash <span class="count-tag" id="trashCount">—</span></h1>
+            <p class="view-sub">Restore deleted templates, submissions, or feedback items.</p>
+          </div>
+        </div>
+        <div id="trashWrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV (5 primary views) -->
+  <nav class="mobile-bottom-nav" aria-label="Primary admin navigation">
+    <div class="bottom-nav-pill">
+      <button type="button" class="bnav-btn active" data-view="templates"><i class="fa-solid fa-images"></i><span>Templates</span></button>
+      <button type="button" class="bnav-btn" data-view="enhancer"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Enhancer</span></button>
+      <button type="button" class="bnav-btn" data-view="approvals"><i class="fa-solid fa-inbox"></i><span>Approvals</span><span class="bnav-badge" id="approvalsBadgeMob" hidden>0</span></button>
+      <button type="button" class="bnav-btn" data-view="users"><i class="fa-solid fa-users"></i><span>Users</span></button>
+      <button type="button" class="bnav-btn" data-view="features"><i class="fa-solid fa-sliders"></i><span>Features</span></button>
+    </div>
+  </nav>
+
+  <!-- TEMPLATE MODAL -->
+  <div class="modal-backdrop" id="templateModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">New Template</h3>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form class="stack-form" id="templateForm" novalidate>
+        <input type="hidden" id="templateIdInput" />
+        <div class="field-group">
+          <label class="field-label" for="tplName">Template Name</label>
+          <input type="text" id="tplName" class="field-input" maxlength="120" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="tplCategory">Category</label>
+          <select id="tplCategory" class="field-select" required>
+            <option value="">Select a category…</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="kids">Kids</option>
+            <option value="couple">Couple</option>
+            <option value="flyer">Flyer</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="tplPrompt">Prompt</label>
+          <textarea id="tplPrompt" class="field-textarea" required></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Template Image</label>
+          <div class="upload-box">
+            <div class="upload-preview" id="uploadPreview"><span class="upload-preview-placeholder">🖼️</span></div>
+            <div class="upload-controls">
+              <button type="button" class="upload-btn" id="uploadBtn"><i class="fa-solid fa-upload"></i> <span id="uploadBtnText">Choose Image</span></button>
+              <input type="file" id="imageInput" accept="image/*" hidden />
+              <span class="upload-hint">JPG, PNG, or WEBP · Max 5 MB</span>
+              <div class="progress-track" id="uploadProgress" hidden><div class="progress-fill" id="uploadProgressBar"></div></div>
+            </div>
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="notifyUsersCheckbox" checked />
+          <div>
+            <div class="check-title">Notify all users</div>
+            <div class="check-desc">Broadcast a notification when publishing a new template.</div>
+          </div>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveBtn"><span id="saveBtnText">Save Template</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SEASONAL TEMPLATE PICKER -->
+  <div class="modal-backdrop" id="seasonalTemplatePickerModal">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h3 class="modal-title" id="seasonalTemplatePickerTitle">Choose Templates</h3>
+        <button type="button" class="modal-close" id="seasonalTemplatePickerClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="recipient-search-row">
+        <input type="search" id="seasonalTemplatePickerSearch" class="field-input" placeholder="Search templates by name or category…" />
+      </div>
+      <div class="recipient-toolbar">
+        <span id="seasonalTemplatePickerCount">0 selected</span>
+        <div class="recipient-actions">
+          <button type="button" id="seasonalTemplatePickerSelectAll">Select all</button>
+          <button type="button" id="seasonalTemplatePickerClear">Clear</button>
+        </div>
+      </div>
+      <div class="template-picker-list" id="seasonalTemplatePickerList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="seasonalTemplatePickerCancel">Cancel</button>
+        <button type="button" class="btn-primary" id="seasonalTemplatePickerApply">Apply Selection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMISSION REVIEW MODAL -->
+  <div class="modal-backdrop" id="submissionModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Review Submission</h3>
+        <button type="button" class="modal-close" id="submissionModalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form class="stack-form" id="submissionForm" novalidate>
+        <input type="hidden" id="submissionIdInput" />
+        <div class="sub-review-author" id="subReviewAuthor"></div>
+        <div class="field-group">
+          <label class="field-label" for="subTitle">Title</label>
+          <input type="text" id="subTitle" class="field-input" maxlength="120" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="subCategory">Category</label>
+          <select id="subCategory" class="field-select" required>
+            <option value="">Select a category…</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="kids">Kids</option>
+            <option value="couple">Couple</option>
+            <option value="flyer">Flyer</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="subPrompt">Prompt</label>
+          <textarea id="subPrompt" class="field-textarea" required></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Template Image</label>
+          <div class="upload-box">
+            <div class="upload-preview" id="subUploadPreview"><span class="upload-preview-placeholder">🖼️</span></div>
+            <div class="upload-controls">
+              <button type="button" class="upload-btn" id="subUploadBtn"><i class="fa-solid fa-upload"></i> <span id="subUploadBtnText">Replace Image</span></button>
+              <input type="file" id="subImageInput" accept="image/*" hidden />
+              <span class="upload-hint">JPG, PNG, or WEBP · Max 5 MB</span>
+              <div class="progress-track" id="subUploadProgress" hidden><div class="progress-fill" id="subUploadProgressBar"></div></div>
+            </div>
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="subNotifyUsers" />
+          <div>
+            <div class="check-title">Notify all users</div>
+            <div class="check-desc">The author is always notified on approval.</div>
+          </div>
+        </label>
+        <div class="modal-actions spread">
+          <button type="button" class="btn-danger-outline" id="subRejectBtn"><i class="fa-solid fa-xmark"></i> Reject</button>
+          <button type="submit" class="btn-primary" id="subApproveBtn"><i class="fa-solid fa-check"></i> <span id="subApproveBtnText">Approve &amp; Publish</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FEEDBACK MODAL -->
+  <div class="modal-backdrop" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Edit Feedback</h3>
+        <button type="button" class="modal-close" id="feedbackModalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form class="stack-form" id="feedbackForm" novalidate>
+        <input type="hidden" id="feedbackIdInput" />
+        <div class="sub-review-author" id="feedbackAuthor"></div>
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label" for="fbEditType">Type</label>
+            <input type="text" id="fbEditType" class="field-input" maxlength="40" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fbEditStatus">Status</label>
+            <select id="fbEditStatus" class="field-select">
+              <option value="open">Open</option>
+              <option value="reviewed">Reviewed</option>
+              <option value="resolved">Resolved</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="fbEditMessage">Message</label>
+          <textarea id="fbEditMessage" class="field-textarea" required></textarea>
+        </div>
+        <div class="modal-actions spread">
+          <button type="button" class="btn-danger-outline" id="fbDeleteBtn"><i class="fa-solid fa-trash"></i> Delete</button>
+          <div class="btn-row">
+            <button type="button" class="btn-ghost" id="fbCancelBtn">Cancel</button>
+            <button type="submit" class="btn-primary" id="fbSaveBtn"><span id="fbSaveBtnText">Save Changes</span></button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ENHANCER REVIEW MODAL -->
+  <div class="modal-backdrop" id="reviewModal">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h3 class="modal-title" id="reviewModalTitle">Review Enhancement</h3>
+        <button type="button" class="modal-close" id="reviewModalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="review-meta" id="reviewMeta"></div>
+      <div class="review-grid">
+        <div class="review-col">
+          <div class="review-col-head">Original</div>
+          <div class="review-title" id="reviewOrigTitle"></div>
+          <div class="review-body" id="reviewOrigBody"></div>
+        </div>
+        <div class="review-col">
+          <div class="review-col-head">Enhanced (IPPS v1.0) <span class="review-qc" id="reviewQC"></span></div>
+          <div class="review-title" id="reviewNewTitle"></div>
+          <div class="review-body" id="reviewNewBody"></div>
+        </div>
+      </div>
+      <div class="review-qc-detail" id="reviewQCDetail"></div>
+      <div class="field-group" style="margin-top:12px;">
+        <label class="field-label" for="reviewEditPrompt">Edit enhanced prompt before publishing</label>
+        <textarea id="reviewEditPrompt" class="field-textarea"></textarea>
+      </div>
+      <div class="modal-actions spread">
+        <button type="button" class="btn-danger-outline" id="reviewRejectBtn"><i class="fa-solid fa-xmark"></i> Reject</button>
+        <div class="btn-row">
+          <button type="button" class="btn-ghost" id="reviewCancelBtn">Cancel</button>
+          <button type="button" class="btn-primary" id="reviewApproveBtn"><i class="fa-solid fa-check"></i> <span id="reviewApproveLabel">Approve &amp; Publish</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK ACCOUNT CONFIRM MODAL -->
+  <div class="modal-backdrop" id="blockModal">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 class="modal-title" id="blockModalTitle">Block Account</h3>
+        <button type="button" class="modal-close" id="blockModalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form class="stack-form" id="blockForm">
+        <p class="muted-copy" id="blockTargetLabel"></p>
+        <div class="field-group">
+          <label class="field-label" for="blockReasonInput">Reason (recorded in audit &amp; change logs)</label>
+          <input type="text" id="blockReasonInput" class="field-input" maxlength="200" placeholder="Policy violation, abuse, or spam" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="blockCancelBtn">Cancel</button>
+          <button type="submit" class="btn-danger-solid" id="blockConfirmBtn">Confirm Block</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="home.js"></script>
+<script type="module" src="announce.js"></script>
+</body>
+</html>

@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Reset your IKLens account password — regain access to your AI creative workspace" />
+  <meta name="theme-color" content="#07090e" />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="icon" type="image/png" href="images/IKLens - AI Image prompting platform.png" />
+  <link rel="apple-touch-icon" href="images/IKLens - AI Image prompting platform.png" />
+
+  <title>Reset Password — IKLens</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+
+  <style>
+    :root {
+      --auth-bg: #07090e;
+      --auth-surface: #0f131c;
+      --auth-surface-elevated: #161c28;
+      --auth-border: rgba(255, 255, 255, 0.08);
+      --auth-border-focus: rgba(0, 210, 255, 0.5);
+
+      --auth-text-primary: #f3f5f9;
+      --auth-text-secondary: #94a3b8;
+      --auth-text-muted: #64748b;
+
+      --auth-cyan: #00d2ff;
+      --auth-purple: #8a2be2;
+      --auth-error: #ef4444;
+      --auth-success: #10b981;
+
+      --auth-gradient: linear-gradient(135deg, var(--auth-cyan), var(--auth-purple));
+      --auth-shadow-glow: 0 0 25px rgba(0, 210, 255, 0.25);
+
+      --auth-radius-sm: 8px;
+      --auth-radius-md: 14px;
+      --auth-radius-lg: 20px;
+      --auth-radius-full: 9999px;
+
+      --auth-transition: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--auth-bg);
+      color: var(--auth-text-primary);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .auth-view-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(ellipse at top left, rgba(0, 210, 255, 0.08), transparent 52%),
+        radial-gradient(ellipse at bottom right, rgba(138, 43, 226, 0.08), transparent 52%),
+        var(--auth-bg);
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 1080px;
+      min-height: 620px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--auth-surface);
+      border: 1px solid var(--auth-border);
+      border-radius: var(--auth-radius-lg);
+      overflow: hidden;
+      box-shadow:
+        0 25px 50px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+      animation: authFadeIn 0.5s ease-out forwards;
+      opacity: 0;
+    }
+
+    @keyframes authFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* DESKTOP ONLY: VISUAL */
+    .auth-visual-column {
+      position: relative;
+      background: #05070c;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-visual-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      filter: brightness(0.88) contrast(1.06) saturate(1.1);
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .auth-visual-column:hover .auth-visual-image {
+      transform: scale(1.04);
+    }
+
+    .auth-visual-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(0, 210, 255, 0.16), transparent 45%),
+        linear-gradient(180deg, rgba(7, 9, 14, 0.15) 0%, rgba(7, 9, 14, 0.92) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 40px;
+      pointer-events: none;
+    }
+
+    .auth-visual-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 10px;
+      margin-bottom: 12px;
+      border-radius: var(--auth-radius-full);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #b8f1ff;
+      background: rgba(7, 9, 14, 0.65);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .auth-visual-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--auth-text-primary);
+    }
+
+    .auth-visual-caption {
+      font-size: 0.9rem;
+      color: var(--auth-text-secondary);
+      line-height: 1.6;
+      max-width: 320px;
+    }
+
+    /* FORM COLUMN */
+    .auth-form-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 52px 48px;
+      background: var(--auth-surface);
+    }
+
+    .auth-header { margin-bottom: 24px; }
+
+    .auth-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      text-decoration: none;
+      transition: opacity var(--auth-transition);
+    }
+
+    .auth-brand:hover { opacity: 0.85; }
+
+    .auth-brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--auth-radius-sm);
+      object-fit: cover;
+      background: var(--auth-surface-elevated);
+    }
+
+    .auth-brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--auth-text-primary);
+    }
+
+    .auth-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .auth-subtitle {
+      font-size: 0.95rem;
+      color: var(--auth-text-secondary);
+      line-height: 1.6;
+      max-width: 380px;
+    }
+
+    /* STATE VISIBILITY */
+    .auth-state { display: none; }
+    .auth-state.active {
+      display: block;
+      animation: stateFade 0.35s ease-out;
+    }
+
+    @keyframes stateFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* STATUS MESSAGES */
+    .auth-status-box {
+      display: none;
+      padding: 13px 15px;
+      border-radius: var(--auth-radius-sm);
+      font-size: 0.88rem;
+      margin-bottom: 20px;
+      line-height: 1.5;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .auth-status-box.visible {
+      display: flex;
+      animation: statusFade 0.3s ease-out;
+    }
+
+    @keyframes statusFade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-status-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .auth-status-success {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+    }
+
+    .auth-status-error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      color: #fca5a5;
+    }
+
+    /* EMAIL PILL (State 2) */
+    .auth-email-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      background: rgba(0, 210, 255, 0.08);
+      border: 1px solid rgba(0, 210, 255, 0.25);
+      border-radius: var(--auth-radius-full);
+      color: var(--auth-cyan);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .auth-email-pill i { font-size: 0.85rem; flex-shrink: 0; }
+
+    /* FORM */
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--auth-text-primary);
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--auth-surface-elevated);
+      border: 1px solid var(--auth-border);
+      border-radius: var(--auth-radius-sm);
+      color: var(--auth-text-primary);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      transition:
+        border-color var(--auth-transition),
+        box-shadow var(--auth-transition),
+        background-color var(--auth-transition);
+      outline: none;
+    }
+
+    .form-input.with-toggle { padding-right: 48px; }
+
+    .form-input::placeholder { color: var(--auth-text-muted); }
+
+    .form-input:focus {
+      border-color: var(--auth-border-focus);
+      box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.15);
+      background-color: #1a2130;
+    }
+
+    .form-input:invalid:not(:placeholder-shown) {
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* PASSWORD TOGGLE */
+    .password-toggle-btn {
+      position: absolute;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--auth-text-muted);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: color var(--auth-transition), background var(--auth-transition);
+    }
+
+    .password-toggle-btn:hover {
+      color: var(--auth-text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .password-hint {
+      font-size: 0.76rem;
+      color: var(--auth-text-muted);
+      line-height: 1.5;
+    }
+
+    /* SUBMIT */
+    .auth-submit-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: var(--auth-radius-full);
+      background: var(--auth-gradient);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--auth-shadow-glow);
+      transition:
+        transform var(--auth-transition),
+        box-shadow var(--auth-transition),
+        opacity var(--auth-transition),
+        filter var(--auth-transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .auth-submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(0, 210, 255, 0.4);
+      filter: brightness(1.05);
+    }
+
+    .auth-submit-btn:active:not(:disabled) { transform: translateY(0); }
+
+    .auth-submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+      filter: none;
+    }
+
+    .btn-spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: btnSpin 0.8s linear infinite;
+    }
+
+    @keyframes btnSpin { to { transform: rotate(360deg); } }
+
+    .auth-submit-btn.loading .btn-spinner { display: inline-block; }
+    .auth-submit-btn.loading .btn-text { opacity: 0.8; }
+
+    /* SECONDARY BUTTON */
+    .auth-secondary-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      padding: 13px 16px;
+      border: 1px solid var(--auth-border);
+      border-radius: var(--auth-radius-full);
+      background: var(--auth-surface-elevated);
+      color: var(--auth-text-secondary);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      transition: background var(--auth-transition), border-color var(--auth-transition), color var(--auth-transition);
+      margin-top: 12px;
+    }
+
+    .auth-secondary-btn:hover {
+      background: #1d2434;
+      border-color: rgba(255, 255, 255, 0.18);
+      color: var(--auth-text-primary);
+    }
+
+    /* VERIFY LOADER */
+    .auth-verify-loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 40px 0;
+      color: var(--auth-text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .auth-verify-spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(0, 210, 255, 0.15);
+      border-top-color: var(--auth-cyan);
+      border-radius: 50%;
+      animation: btnSpin 0.9s linear infinite;
+    }
+
+    /* FOOTER */
+    .auth-footer-text {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.9rem;
+      color: var(--auth-text-secondary);
+      line-height: 1.5;
+    }
+
+    .auth-link {
+      color: var(--auth-cyan);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color var(--auth-transition), text-decoration-color 0.2s ease;
+    }
+
+    .auth-link:hover {
+      text-decoration: underline;
+      text-decoration-color: rgba(0, 210, 255, 0.6);
+    }
+
+    /* TABLET & MOBILE: REMOVE IMAGE COMPLETELY */
+    @media (max-width: 900px) {
+      .auth-container {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+        min-height: auto;
+        border-top: 2px solid transparent;
+        background-image:
+          linear-gradient(var(--auth-surface), var(--auth-surface)),
+          var(--auth-gradient);
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
+      }
+
+      .auth-visual-column { display: none; }
+
+      .auth-form-column { padding: 36px 28px; }
+      .auth-title { font-size: 1.6rem; }
+    }
+
+    @media (max-width: 480px) {
+      .auth-view-wrapper {
+        padding: 14px 12px;
+        align-items: flex-start;
+      }
+
+      .auth-container { border-radius: 16px; }
+      .auth-form-column { padding: 26px 20px; }
+
+      .auth-brand {
+        margin-bottom: 18px;
+        gap: 10px;
+      }
+
+      .auth-brand-logo {
+        width: 34px;
+        height: 34px;
+      }
+
+      .auth-title { font-size: 1.48rem; }
+      .auth-subtitle { font-size: 0.9rem; }
+
+      .form-input {
+        font-size: 16px; /* Prevents iOS zoom on focus */
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .auth-container { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-view-wrapper">
+    <div class="auth-container">
+
+      <!-- DESKTOP ONLY: VISUAL -->
+      <div class="auth-visual-column">
+        <img
+          src="images/image.png"
+          alt="IKLens — AI-powered creative image tools"
+          class="auth-visual-image"
+          decoding="async"
+        />
+        <div class="auth-visual-overlay">
+          <span class="auth-visual-badge"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Security</span>
+          <h3 class="auth-visual-title">Account Recovery</h3>
+          <p class="auth-visual-caption">Restore seamless access to your prompts, studio settings, and personal creative workspace.</p>
+        </div>
+      </div>
+
+      <!-- FORM COLUMN -->
+      <div class="auth-form-column">
+        <div class="auth-header" style="margin-bottom: 12px;">
+          <a href="index.html" class="auth-brand" aria-label="Go to IKLens homepage">
+            <img
+              src="images/IKLens - AI Image prompting platform.png"
+              alt="IKLens Logo"
+              class="auth-brand-logo"
+              decoding="async"
+            />
+            <span class="auth-brand-title">IKLens</span>
+          </a>
+        </div>
+
+        <!-- ============================================
+             STATE 1 — REQUEST RESET LINK
+             ============================================ -->
+        <div class="auth-state" id="state-request">
+          <div class="auth-header">
+            <h1 class="auth-title">Reset your password</h1>
+            <p class="auth-subtitle">
+              Enter the email associated with your account and we'll send you a secure link to reset your password.
+            </p>
+          </div>
+
+          <div id="request-success" class="auth-status-box auth-status-success" role="status" aria-live="polite">
+            <i class="fa-solid fa-check-circle auth-status-icon"></i>
+            <span id="request-success-text">Check your inbox! We've sent a reset link to your email address.</span>
+          </div>
+
+          <div id="request-error" class="auth-status-box auth-status-error" role="alert" aria-live="assertive">
+            <i class="fa-solid fa-circle-exclamation auth-status-icon"></i>
+            <span id="request-error-text">Something went wrong. Please try again later.</span>
+          </div>
+
+          <form id="request-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="reset-email" class="form-label">Email Address</label>
+              <div class="input-wrapper">
+                <input
+                  type="email"
+                  id="reset-email"
+                  name="email"
+                  class="form-input"
+                  placeholder="name@example.com"
+                  required
+                  autocomplete="email"
+                  spellcheck="false"
+                  inputmode="email"
+                />
+              </div>
+            </div>
+
+            <button type="submit" id="request-btn" class="auth-submit-btn">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-text">Send reset link</span>
+            </button>
+          </form>
+
+          <p class="auth-footer-text">
+            Remember your password?
+            <a href="login.html" class="auth-link">Back to login</a>
+          </p>
+        </div>
+
+        <!-- ============================================
+             STATE 2 — CHOOSE NEW PASSWORD
+             ============================================ -->
+        <div class="auth-state" id="state-reset">
+          <div class="auth-header">
+            <h1 class="auth-title">Choose a new password</h1>
+            <p class="auth-subtitle">
+              Pick a strong password you haven't used before. You'll be signed out of all devices and asked to sign in again.
+            </p>
+          </div>
+
+          <div class="auth-email-pill" id="reset-email-pill">
+            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+            <span id="reset-email-display">your account</span>
+          </div>
+
+          <div id="reset-error" class="auth-status-box auth-status-error" role="alert" aria-live="assertive">
+            <i class="fa-solid fa-circle-exclamation auth-status-icon"></i>
+            <span id="reset-error-text">Something went wrong. Please try again.</span>
+          </div>
+
+          <form id="reset-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="new-password" class="form-label">New Password</label>
+              <div class="input-wrapper">
+                <input
+                  type="password"
+                  id="new-password"
+                  name="new-password"
+                  class="form-input with-toggle"
+                  placeholder="At least 6 characters"
+                  required
+                  autocomplete="new-password"
+                  minlength="8"
+                />
+                <button type="button" class="password-toggle-btn" data-target="new-password" aria-label="Show password">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <p class="password-hint">Use at least 8 characters. Longer passwords are safer.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="confirm-password" class="form-label">Confirm Password</label>
+              <div class="input-wrapper">
+                <input
+                  type="password"
+                  id="confirm-password"
+                  name="confirm-password"
+                  class="form-input with-toggle"
+                  placeholder="Re-enter your password"
+                  required
+                  autocomplete="new-password"
+                  minlength="8"
+                />
+                <button type="button" class="password-toggle-btn" data-target="confirm-password" aria-label="Show password">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="reset-submit-btn" class="auth-submit-btn">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-text">Update password</span>
+            </button>
+          </form>
+
+          <p class="auth-footer-text">
+            <a href="login.html" class="auth-link">Back to login</a>
+          </p>
+        </div>
+
+        <!-- ============================================
+             STATE 3 — LINK INVALID / EXPIRED
+             ============================================ -->
+        <div class="auth-state" id="state-invalid">
+          <div class="auth-header">
+            <h1 class="auth-title">This link is no longer valid</h1>
+            <p class="auth-subtitle" id="invalid-subtitle">
+              Password reset links expire after one hour and can only be used once. Request a new one to continue.
+            </p>
+          </div>
+
+          <a href="reset.html" class="auth-secondary-btn" id="invalid-new-link">
+            <i class="fa-solid fa-paper-plane" style="margin-right: 8px;"></i>
+            Request a new reset link
+          </a>
+
+          <p class="auth-footer-text">
+            <a href="login.html" class="auth-link">Back to login</a>
+          </p>
+        </div>
+
+        <!-- ============================================
+             VERIFY LOADER — shown while checking oobCode
+             ============================================ -->
+        <div class="auth-state" id="state-verifying">
+          <div class="auth-verify-loader">
+            <div class="auth-verify-spinner"></div>
+            <span>Verifying your reset link…</span>
+          </div>
+        </div>
+
+        <!-- ============================================
+             STATE 4 — SUCCESS (after password reset)
+             ============================================ -->
+        <div class="auth-state" id="state-success">
+          <div class="auth-header">
+            <h1 class="auth-title">Password updated</h1>
+            <p class="auth-subtitle">
+              Your password has been changed successfully. You can now sign in with your new password.
+            </p>
+          </div>
+
+          <a href="login.html" class="auth-submit-btn" style="text-decoration: none;">
+            <span class="btn-text">Continue to sign in</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+  import {
+    sendPasswordResetEmail,
+    confirmPasswordReset,
+    verifyPasswordResetCode,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+
+  import { auth } from "./js/firebase-config.js";
+
+  (() => {
+    "use strict";
+
+    const states = {
+      request:   document.getElementById("state-request"),
+      reset:     document.getElementById("state-reset"),
+      invalid:   document.getElementById("state-invalid"),
+      verifying: document.getElementById("state-verifying"),
+      success:   document.getElementById("state-success")
+    };
+
+    const requestForm       = document.getElementById("request-form");
+    const emailInput        = document.getElementById("reset-email");
+    const requestBtn        = document.getElementById("request-btn");
+    const requestBtnText    = requestBtn.querySelector(".btn-text");
+    const requestSuccess    = document.getElementById("request-success");
+    const requestSuccessTxt = document.getElementById("request-success-text");
+    const requestError      = document.getElementById("request-error");
+    const requestErrorTxt   = document.getElementById("request-error-text");
+
+    const resetForm         = document.getElementById("reset-form");
+    const newPasswordInput  = document.getElementById("new-password");
+    const confirmInput      = document.getElementById("confirm-password");
+    const resetSubmitBtn    = document.getElementById("reset-submit-btn");
+    const resetSubmitTxt    = resetSubmitBtn.querySelector(".btn-text");
+    const resetError        = document.getElementById("reset-error");
+    const resetErrorTxt     = document.getElementById("reset-error-text");
+    const resetEmailDisplay = document.getElementById("reset-email-display");
+
+    const invalidSubtitle   = document.getElementById("invalid-subtitle");
+
+    const params  = new URLSearchParams(window.location.search);
+    const oobCode = params.get("oobCode");
+    const mode    = params.get("mode");
+
+    let resetEmail   = "";
+    let verifying    = false;
+    let submitting   = false;
+    let navigated    = false;
+
+    function showState(name) {
+      Object.entries(states).forEach(([key, el]) => {
+        el.classList.toggle("active", key === name);
+      });
+    }
+
+    function hideRequestMessages() {
+      requestSuccess.classList.remove("visible");
+      requestError.classList.remove("visible");
+    }
+
+    function showRequestError(msg) {
+      requestErrorTxt.textContent = msg;
+      requestError.classList.add("visible");
+      requestSuccess.classList.remove("visible");
+    }
+
+    function showRequestSuccess(msg) {
+      requestSuccessTxt.textContent = msg;
+      requestSuccess.classList.add("visible");
+      requestError.classList.remove("visible");
+    }
+
+    function hideResetError() {
+      resetError.classList.remove("visible");
+    }
+
+    function showResetError(msg) {
+      resetErrorTxt.textContent = msg;
+      resetError.classList.add("visible");
+    }
+
+    function setRequestLoading(loading) {
+      requestBtn.disabled = loading;
+      requestBtn.classList.toggle("loading", loading);
+      requestBtn.setAttribute("aria-busy", String(loading));
+      requestBtnText.textContent = loading ? "Sending reset link…" : "Send reset link";
+    }
+
+    function setResetLoading(loading) {
+      resetSubmitBtn.disabled = loading;
+      resetSubmitBtn.classList.toggle("loading", loading);
+      resetSubmitBtn.setAttribute("aria-busy", String(loading));
+      resetSubmitTxt.textContent = loading ? "Updating password…" : "Update password";
+    }
+
+    function friendlyRequestError(code) {
+      switch (code) {
+        case "auth/invalid-email":
+          return "Please enter a valid email address.";
+        case "auth/too-many-requests":
+          return "Too many attempts. Please wait before trying again.";
+        case "auth/network-request-failed":
+          return "Network error. Check your internet connection and try again.";
+        case "auth/operation-not-allowed":
+          return "Password reset is not enabled yet. Please try again later.";
+        case "auth/invalid-api-key":
+          return "Authentication configuration error. Please contact support.";
+        default:
+          return "We could not process your request. Please try again later.";
+      }
+    }
+
+    function friendlyResetError(code) {
+      switch (code) {
+        case "auth/expired-action-code":
+          return "This reset link has expired. Please request a new one.";
+        case "auth/invalid-action-code":
+          return "This reset link is invalid or has already been used.";
+        case "auth/user-disabled":
+          return "This account has been disabled. Please contact support.";
+        case "auth/user-not-found":
+          return "No account is associated with this reset link.";
+        case "auth/weak-password":
+          return "Please choose a stronger password (at least 6 characters).";
+        case "auth/network-request-failed":
+          return "Network error. Check your internet connection and try again.";
+        default:
+          return "We could not update your password. Please try again.";
+      }
+    }
+
+    document.querySelectorAll(".password-toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        if (!input) return;
+        const icon = btn.querySelector("i");
+        const showing = input.type === "password";
+        input.type = showing ? "text" : "password";
+        icon.classList.toggle("fa-eye", !showing);
+        icon.classList.toggle("fa-eye-slash", showing);
+        btn.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+      });
+    });
+
+    emailInput.addEventListener("input", hideRequestMessages);
+
+    requestForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (submitting) return;
+
+      hideRequestMessages();
+
+      const email = emailInput.value.trim();
+
+      if (!email) {
+        showRequestError("Please enter your email address.");
+        emailInput.focus();
+        return;
+      }
+
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showRequestError("Please enter a valid email address.");
+        emailInput.focus();
+        return;
+      }
+
+      submitting = true;
+      setRequestLoading(true);
+
+      try {
+        const actionCodeSettings = {
+          url: new URL("reset.html", window.location.href).href,
+          handleCodeInApp: false
+        };
+
+        await sendPasswordResetEmail(auth, email, actionCodeSettings);
+
+        showRequestSuccess(
+          "If an account matches that email, reset instructions will be sent shortly. Check your inbox (and spam folder)."
+        );
+        requestForm.reset();
+      } catch (err) {
+        console.error("[IKLens Reset] Send failed:", err);
+
+        if (err.code === "auth/user-not-found") {
+          showRequestSuccess(
+            "If an account matches that email, reset instructions will be sent shortly. Check your inbox (and spam folder)."
+          );
+          requestForm.reset();
+        } else {
+          showRequestError(friendlyRequestError(err.code));
+        }
+      } finally {
+        submitting = false;
+        setRequestLoading(false);
+      }
+    });
+
+    async function verifyAndShowReset() {
+      verifying = true;
+      showState("verifying");
+
+      try {
+        const email = await verifyPasswordResetCode(auth, oobCode);
+        resetEmail = email || "";
+        resetEmailDisplay.textContent = resetEmail || "your account";
+
+        try {
+          const cleanURL = new URL(window.location.href);
+          cleanURL.search = "";
+          window.history.replaceState({}, "", cleanURL.pathname);
+        } catch (_) {}
+
+        showState("reset");
+        setTimeout(() => newPasswordInput.focus(), 100);
+      } catch (err) {
+        console.error("[IKLens Reset] Verify failed:", err);
+        const code = err?.code || "";
+
+        if (code === "auth/expired-action-code") {
+          invalidSubtitle.textContent =
+            "This reset link has expired. Password reset links are valid for 1 hour. Request a new one to continue.";
+        } else if (code === "auth/invalid-action-code") {
+          invalidSubtitle.textContent =
+            "This reset link is invalid or has already been used. Request a new one to continue.";
+        } else if (code === "auth/user-disabled") {
+          invalidSubtitle.textContent =
+            "The account associated with this link has been disabled. Please contact support.";
+        } else if (code === "auth/user-not-found") {
+          invalidSubtitle.textContent =
+            "No account is associated with this reset link. Request a new one to continue.";
+        } else {
+          invalidSubtitle.textContent =
+            "We couldn't verify this reset link. Request a new one to continue.";
+        }
+
+        showState("invalid");
+      } finally {
+        verifying = false;
+      }
+    }
+
+    [newPasswordInput, confirmInput].forEach(el => {
+      el.addEventListener("input", hideResetError);
+    });
+
+    resetForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (submitting || !oobCode) return;
+
+      hideResetError();
+
+      const pw  = newPasswordInput.value;
+      const pw2 = confirmInput.value;
+
+      if (pw.length < 8) {
+        showResetError("Your password must be at least 6 characters.");
+        newPasswordInput.focus();
+        return;
+      }
+
+      if (pw !== pw2) {
+        showResetError("Passwords do not match.");
+        confirmInput.focus();
+        return;
+      }
+
+      submitting = true;
+      setResetLoading(true);
+
+      try {
+        await confirmPasswordReset(auth, oobCode, pw);
+        showState("success");
+      } catch (err) {
+        console.error("[IKLens Reset] Confirm failed:", err);
+        const code = err?.code || "";
+
+        if (
+          code === "auth/expired-action-code" ||
+          code === "auth/invalid-action-code" ||
+          code === "auth/user-not-found" ||
+          code === "auth/user-disabled"
+        ) {
+          invalidSubtitle.textContent =
+            "This reset link is no longer valid. It may have expired or already been used. Request a new one to continue.";
+          showState("invalid");
+        } else {
+          showResetError(friendlyResetError(code));
+        }
+      } finally {
+        submitting = false;
+        setResetLoading(false);
+      }
+    });
+
+    function boot() {
+      if (oobCode) {
+        if (mode && mode !== "resetPassword") {
+          invalidSubtitle.textContent =
+            "This link is not a password reset link. If you were trying to reset your password, request a new one.";
+          showState("invalid");
+          return;
+        }
+        verifyAndShowReset();
+        return;
+      }
+
+      showState("request");
+
+      const unsubscribe = onAuthStateChanged(auth, (user) => {
+        if (user && !navigated && !oobCode) {
+          navigated = true;
+          window.location.replace("dashboard.html");
+        }
+        try { unsubscribe(); } catch (_) {}
+      });
+    }
+
+    boot();
+  })();
+</script>
+</body>
+</html>

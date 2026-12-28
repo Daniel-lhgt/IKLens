@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070b" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="images/IKLens - AI Image prompting platform.png" />
+  <title>Something went wrong — IKLens</title>
+
+  <style>
+    :root {
+      --bg: #05070b;
+      --surface: rgba(12, 16, 26, 0.88);
+      --surface-elevated: #161c28;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(0, 210, 255, 0.35);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #00d2ff;
+      --purple: #8a2be2;
+      --gradient: linear-gradient(135deg, #00d2ff 0%, #6366f1 50%, #8a2be2 100%);
+      --radius-sm: 8px;
+      --radius-lg: 22px;
+      --radius-pill: 9999px;
+      --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Orbs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.32;
+    }
+
+    .orb-purple {
+      width: 55vw;
+      height: 55vw;
+      max-width: 640px;
+      max-height: 640px;
+      top: -18%;
+      left: -14%;
+      background: radial-gradient(circle, rgba(138, 43, 226, 0.55), transparent 70%);
+    }
+
+    .orb-cyan {
+      width: 52vw;
+      height: 52vw;
+      max-width: 600px;
+      max-height: 600px;
+      bottom: -20%;
+      right: -14%;
+      background: radial-gradient(circle, rgba(0, 210, 255, 0.45), transparent 70%);
+    }
+
+    .err-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 468px;
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-top: 2px solid transparent;
+      background-image:
+        linear-gradient(var(--surface), var(--surface)),
+        var(--gradient);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      border-radius: var(--radius-lg);
+      padding: 32px 30px 26px;
+      text-align: center;
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.58),
+        0 0 36px rgba(0, 210, 255, 0.08);
+      animation: cardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .err-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 22px;
+      opacity: 0.92;
+      transition: opacity var(--transition);
+    }
+
+    .err-brand:hover { opacity: 1; }
+
+    .err-brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1px solid rgba(0, 210, 255, 0.35);
+    }
+
+    .err-icon {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(0, 210, 255, 0.18), rgba(138, 43, 226, 0.16));
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 0 32px rgba(0, 210, 255, 0.14), 0 0 42px rgba(138, 43, 226, 0.18);
+    }
+
+    .err-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
+      margin-bottom: 10px;
+    }
+
+    .err-message {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+
+    .err-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 26px;
+      padding: 5px 8px 5px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+    }
+
+    .err-meta[hidden] { display: none; }
+
+    .err-code {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+    }
+
+    .err-copy-btn {
+      border: 1px solid rgba(0, 210, 255, 0.28);
+      background: rgba(0, 210, 255, 0.08);
+      color: var(--cyan);
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-family: inherit;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .err-copy-btn:hover {
+      background: rgba(0, 210, 255, 0.18);
+      color: #fff;
+    }
+
+    .err-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .err-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition:
+        transform 0.15s ease,
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .err-btn:active { transform: scale(0.98); }
+
+    .err-btn-primary {
+      background: var(--gradient);
+      color: #fff;
+      box-shadow: 0 8px 26px rgba(0, 210, 255, 0.22), 0 4px 20px rgba(138, 43, 226, 0.28);
+    }
+
+    .err-btn-primary:hover {
+      box-shadow: 0 12px 32px rgba(0, 210, 255, 0.32), 0 6px 24px rgba(138, 43, 226, 0.36);
+      transform: translateY(-1px);
+    }
+
+    .err-btn-secondary {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .err-btn-secondary:hover {
+      background: var(--surface-elevated);
+      border-color: rgba(0, 210, 255, 0.35);
+      color: var(--text-primary);
+    }
+
+    .err-back {
+      display: inline-block;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .err-back:hover {
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .err-back[hidden] { display: none; }
+
+    @media (max-width: 480px) {
+      body { padding: 16px 12px; }
+      .err-card {
+        padding: 26px 20px 20px;
+        border-radius: 18px;
+      }
+      .err-icon {
+        width: 66px;
+        height: 66px;
+        font-size: 1.75rem;
+        margin-bottom: 18px;
+      }
+      .err-title { font-size: 1.32rem; }
+      .err-message { font-size: 0.9rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-purple"></div>
+    <div class="orb orb-cyan"></div>
+  </div>
+
+  <main class="err-card" role="main">
+    <a href="index.html" class="err-brand" aria-label="IKLens Home">
+      <img src="images/IKLens - AI Image prompting platform.png" alt="" />
+      <span>IKLens</span>
+    </a>
+
+    <div class="err-icon" id="err-icon" aria-hidden="true">⚠️</div>
+
+    <h1 class="err-title" id="err-title">Something went wrong</h1>
+
+    <p class="err-message" id="err-message" role="alert" aria-live="polite">
+      We hit an unexpected snag. Please try again in a moment.
+    </p>
+
+    <div class="err-meta" id="err-meta" hidden>
+      <span class="err-code" id="err-code"></span>
+      <button type="button" class="err-copy-btn" id="err-copy-btn">Copy code</button>
+    </div>
+
+    <div class="err-actions">
+      <a class="err-btn err-btn-primary" id="err-primary" href="dashboard.html#/home">Try Again</a>
+      <a class="err-btn err-btn-secondary" id="err-secondary" href="index.html">Back to Homepage</a>
+    </div>
+
+    <a class="err-back" id="err-back" href="#" hidden>← Back</a>
+  </main>
+
+  <noscript>
+    <div style="position:fixed;inset:0;background:#05070b;color:#f8fafc;padding:32px;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;text-align:center;z-index:9999;">
+      <div>
+        <p style="font-size:1.2rem;font-weight:700;margin-bottom:12px;">JavaScript is disabled</p>
+        <p style="color:#94a3b8;margin-bottom:20px;">Please enable JavaScript to use IKLens, or return to the homepage.</p>
+        <a href="index.html" style="color:#00d2ff;text-decoration:none;font-weight:600;">← Go to Homepage</a>
+      </div>
+    </div>
+  </noscript>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SAFE_ROUTES = ["home", "gallery", "explore", "profile", "generate", "submit", "notification"];
+      const MAX_MESSAGE_LEN = 400;
+
+      const PRESETS = {
+        AUTH_CHECK_FAILED: {
+          icon: "🔐",
+          title: "We couldn't verify your session",
+          message: "Your sign-in may have expired or your connection dropped. Sign in again to continue.",
+          primary:   { label: "Sign In",          href: "login.html" },
+          secondary: { label: "Back to Homepage", href: "index.html" }
+        },
+        AUTH_FAILED: {
+          icon: "🔐",
+          title: "Session expired",
+          message: "For your security, please sign in again to continue.",
+          primary:   { label: "Sign In",          href: "login.html" },
+          secondary: { label: "Back to Homepage", href: "index.html" }
+        },
+        SESSION_EXPIRED: {
+          icon: "⏱️",
+          title: "Your session has expired",
+          message: "Please sign in again to keep using IKLens.",
+          primary:   { label: "Sign In",          href: "login.html" },
+          secondary: { label: "Back to Homepage", href: "index.html" }
+        },
+        ROUTE_LOAD_FAILED: {
+          icon: "🌐",
+          title: "This page didn't load",
+          message: "The page you tried to open couldn't be reached. This is usually temporary — give it another try.",
+          primary:   { label: "Try Again",        action: "retry" },
+          secondary: { label: "Go to Dashboard",  href: "dashboard.html#/home" }
+        },
+        DASHBOARD_ERROR: {
+          icon: "🛠️",
+          title: "Dashboard hit a snag",
+          message: "Something didn't initialize correctly. Let's try loading it fresh.",
+          primary:   { label: "Reload Dashboard", href: "dashboard.html#/home" },
+          secondary: { label: "Back to Homepage", href: "index.html" }
+        },
+        DASHBOARD_ELEMENTS_MISSING: {
+          icon: "🛠️",
+          title: "Dashboard couldn't load",
+          message: "A required component didn't appear. A fresh reload usually fixes this.",
+          primary:   { label: "Reload Dashboard", href: "dashboard.html#/home" },
+          secondary: { label: "Back to Homepage", href: "index.html" }
+        },
+        NETWORK_ERROR: {
+          icon: "📡",
+          title: "You appear to be offline",
+          message: "Check your internet connection and try again — we'll be here when you're back.",
+          primary:   { label: "Try Again",        action: "retry" },
+          secondary: { label: "Back to Homepage", href: "index.html" }
+        },
+        NOT_FOUND: {
+          icon: "🔍",
+          title: "We couldn't find that page",
+          message: "The page may have moved, or it never existed. Let's get you back on track.",
+          primary:   { label: "Go to Dashboard",  href: "dashboard.html#/home" },
+          secondary: { label: "Back to Homepage", href: "index.html" }
+        },
+        DEFAULT: {
+          icon: "⚠️",
+          title: "Something went wrong",
+          message: "We hit an unexpected snag. Please try again in a moment.",
+          primary:   { label: "Try Again",        action: "retry" },
+          secondary: { label: "Go to Dashboard",  href: "dashboard.html#/home" }
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const params = new URLSearchParams(window.location.search);
+
+      function truncate(text, max) {
+        if (!text || typeof text !== "string") return "";
+        const t = text.trim();
+        return t.length > max ? t.slice(0, max - 1) + "…" : t;
+      }
+
+      function buildRetryUrl() {
+        const rawFrom = params.get("from") || "home";
+        const from = SAFE_ROUTES.includes(rawFrom) ? rawFrom : "home";
+
+        let retryParams = {};
+        const rawRetry = params.get("retryParams");
+        if (rawRetry) {
+          try {
+            const parsed = JSON.parse(rawRetry);
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+              retryParams = parsed;
+            }
+          } catch (_) {}
+        }
+
+        const safeParams = Object.fromEntries(
+          Object.entries(retryParams).filter(
+            ([, v]) => v !== undefined && v !== null && typeof v !== "object"
+          )
+        );
+
+        const qs = Object.keys(safeParams).length
+          ? "?" + new URLSearchParams(safeParams).toString()
+          : "";
+
+        return `dashboard.html#/${from}${qs}`;
+      }
+
+      function resolvePrimaryHref(cfg) {
+        if (cfg.primary.href) return cfg.primary.href;
+        if (cfg.primary.action === "retry") return buildRetryUrl();
+        return "dashboard.html#/home";
+      }
+
+      function render() {
+        const code = (params.get("code") || "").toUpperCase();
+        const base = PRESETS[code] || PRESETS.DEFAULT;
+
+        const urlMsg = truncate(params.get("message") || "", MAX_MESSAGE_LEN);
+        const message = urlMsg || base.message;
+
+        $("err-icon").textContent = base.icon;
+        $("err-title").textContent = base.title;
+        $("err-message").textContent = message;
+
+        const metaEl = $("err-meta");
+        const codeEl = $("err-code");
+        const copyBtn = $("err-copy-btn");
+
+        if (code) {
+          const codeLabel = "CODE: " + code;
+          codeEl.textContent = codeLabel;
+          metaEl.hidden = false;
+
+          copyBtn.addEventListener("click", async () => {
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(code);
+              } else {
+                const ta = document.createElement("textarea");
+                ta.value = code;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+              }
+              copyBtn.textContent = "Copied";
+              setTimeout(() => { copyBtn.textContent = "Copy code"; }, 1800);
+            } catch (_) {
+              copyBtn.textContent = "Select code";
+              setTimeout(() => { copyBtn.textContent = "Copy code"; }, 1800);
+            }
+          });
+        }
+
+        const primary = $("err-primary");
+        primary.href = resolvePrimaryHref(base);
+        primary.textContent = base.primary.label;
+
+        const secondary = $("err-secondary");
+        secondary.href = base.secondary.href || "index.html";
+        secondary.textContent = base.secondary.label;
+
+        const backEl = $("err-back");
+        if (params.get("from")) {
+          backEl.hidden = false;
+          backEl.addEventListener("click", (event) => {
+            event.preventDefault();
+            if (window.history.length > 1) {
+              window.history.back();
+            } else {
+              window.location.assign("dashboard.html#/home");
+            }
+          });
+        }
+
+        document.title = base.title + " — IKLens";
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", render, { once: true });
+      } else {
+        render();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Never serve private/source files from the public site
+/js/iklens-9354a-default-rtdb-export.json    /404.html  404!
+/js/database.rules.json                      /404.html  404!
+/js/database.rules2.json                     /404.html  404!
+/functions/*           /404.html  404!
+/README.md             /404.html  404!
+/pages/Thumbs.db       /404.html  404!
+/netlify/*             /404.html  404!
+/netlify.toml          /404.html  404!
