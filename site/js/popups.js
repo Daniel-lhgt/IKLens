@@ -1,6 +1,6 @@
 // One popup per visit: an unseen announcement first, otherwise a random new template.
 import { ref, get, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-database.js";
-import { database } from "./firebase-config.js";
+import { auth, database } from "./firebase-config.js";
 import { openModal } from "./modals.js";
 
 const WEEK = 7 * 86400000;
@@ -23,8 +23,38 @@ async function latest(path, n) {
   return out.reverse();
 }
 
+// WhatsApp invite: first visit on this device, or back after 30+ days away.
+const CHANNEL = "https://whatsapp.com/channel/0029VbENTmP4CrfZI3SejV24";
+function inviteToChannel() {
+  const uid = auth.currentUser?.uid;
+  if (!uid) return false;
+  const key = `iklens_wa_${uid}`;
+  let rec = null;
+  try { rec = JSON.parse(localStorage.getItem(key)); } catch {}
+  const save = (joined) => { try { localStorage.setItem(key, JSON.stringify({ seen: Date.now(), joined })); } catch {} };
+  if (rec && (rec.joined || Date.now() - rec.seen < 30 * 86400000)) { save(rec.joined); return false; }
+
+  const show = () => {
+    // Wait for the welcome tips (or any other popup) to close first.
+    if (!localStorage.getItem("iklens_tips_v1") || document.querySelector(".ikm-backdrop")) return setTimeout(show, 1000);
+    save(false);
+    const text = document.createElement("p");
+    text.textContent = "Get new templates, tips and updates on our WhatsApp channel.";
+    openModal({ title: "Join the IKLens community 💬", subtitle: "IKLens - AI Creative Studio", content: text, actions: [
+      { label: "Maybe later" },
+      { label: "Join on WhatsApp", primary: true, onClick: () => { save(true); window.open(CHANNEL, "_blank", "noopener"); } }
+    ] });
+  };
+  setTimeout(show, 1000);
+  return true;
+}
+
 export async function maybeShowPopup() {
   try {
+    if (!sessionStorage.getItem("iklens_popup") && inviteToChannel()) {
+      sessionStorage.setItem("iklens_popup", "1");
+      return;
+    }
     // Leave the first visit to the welcome tips.
     if (!localStorage.getItem("iklens_tips_v1") || sessionStorage.getItem("iklens_popup")) return;
 
