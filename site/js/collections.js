@@ -8,7 +8,7 @@ export const MAX_ITEMS = 50;
 const uidOrThrow = () => { const u = auth.currentUser; if (!u) throw new Error("not-signed-in"); return u; };
 
 export function shareUrl(cid) {
-  return `${location.origin}/s/c/${encodeURIComponent(cid)}`;
+  return `${location.origin}/c.html?id=${encodeURIComponent(cid)}`;
 }
 
 export async function listMyCollections() {
